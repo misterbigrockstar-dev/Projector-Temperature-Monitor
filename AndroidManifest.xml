@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="pro.cybernetic.projectortemperaturemonitor" android:versionCode="19" android:versionName="0.3.5-alpha">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="pro.cybernetic.projectortemperaturemonitor" android:versionCode="20" android:versionName="0.3.6-alpha">
 <uses-sdk android:minSdkVersion="23" android:targetSdkVersion="32"/>
 <uses-feature android:name="android.software.leanback" android:required="false"/>
 <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>

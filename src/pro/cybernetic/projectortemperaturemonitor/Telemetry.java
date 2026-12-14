@@ -3,7 +3,7 @@ import java.io.*;
 final class Telemetry {
  private final ProjectorProfile profile=DeviceProfile.current();
  private final ThermalDump thermalDump=new ThermalDump();
- private long retryRootAfter=0, retryGenericAfter=0;
+ private long retryRootAfter=0, retryGenericAfter=0,retryHwmonAfter=0;
  private int thermalStatus=-1;
  private float thermalHeadroom=Float.NaN;
  private long lastHeadroom=-30000;
@@ -25,10 +25,10 @@ final class Telemetry {
   return out.toString("UTF-8").trim();
  }
  SensorSnapshot sample(android.content.Context c,boolean allowRoot){
-  if(profile instanceof GenericThermal){SensorSnapshot hal=thermalDump.sample(c);if(hal!=null)return hal;}
+
   String[] paths=profile.paths(),values=new String[paths.length];
   long sampleTime=android.os.SystemClock.elapsedRealtime();
-  if(profile instanceof GenericThermal&&sampleTime<retryGenericAfter)return SensorSnapshot.from(profile,values);
+  if(profile instanceof GenericThermal&&sampleTime<retryGenericAfter)return alternatives(c,SensorSnapshot.from(profile,values));
   for(int i=0;i<paths.length;i++){try(InputStream in=new FileInputStream(paths[i])){values[i]=read(in);}catch(IOException|SecurityException ignored){}}
   long now=android.os.SystemClock.elapsedRealtime();
   if(allowRoot&&profile instanceof JmgoX3&&now>=retryRootAfter){
@@ -53,6 +53,29 @@ final class Telemetry {
   }
   SensorSnapshot snapshot=SensorSnapshot.from(profile,values);
   if(profile instanceof GenericThermal&&snapshot.temperatures.isEmpty())retryGenericAfter=sampleTime+600000;
-  return snapshot;
+  if(!snapshot.temperatures.isEmpty())return snapshot;
+  return alternatives(c,snapshot);
+ }
+ private SensorSnapshot alternatives(android.content.Context c,SensorSnapshot original){
+  long now=android.os.SystemClock.elapsedRealtime();
+  if(!(profile instanceof GenericThermal)&&now>=retryGenericAfter){
+   GenericThermal generic=new GenericThermal();String[] paths=generic.paths(),v=new String[paths.length];
+   for(int i=0;i<paths.length;i++){try(InputStream in=new FileInputStream(paths[i])){v[i]=read(in);}catch(IOException|SecurityException ignored){}}
+   SensorSnapshot direct=SensorSnapshot.from(generic,v);
+   if(!direct.temperatures.isEmpty())return preserveFans(original,direct);
+   retryGenericAfter=now+600000;
+  }
+  if(now>=retryHwmonAfter){
+   SensorSnapshot hw=Hwmon.sample();
+   if(hw!=null)return preserveFans(original,hw);
+   retryHwmonAfter=now+600000;
+  }
+  SensorSnapshot hal=thermalDump.sample(c);
+  return hal==null?original:preserveFans(original,hal);
+ }
+ private SensorSnapshot preserveFans(SensorSnapshot original,SensorSnapshot alternative){
+  if(!(profile instanceof JmgoX3))return alternative;
+  int newline=original.text.indexOf('\n');
+  return new SensorSnapshot(alternative.text+(newline<0?"":original.text.substring(newline)),alternative.temperatures);
  }
 }

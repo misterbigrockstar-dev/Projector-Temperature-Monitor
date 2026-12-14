@@ -16,7 +16,6 @@ public class MonitorService extends Service {
  private final Handler ui=new Handler(Looper.getMainLooper());
  private final ScheduledExecutorService worker=Executors.newSingleThreadScheduledExecutor();
  private final ScheduledExecutorService uploadWorker=Executors.newSingleThreadScheduledExecutor();
- private boolean missingPreviously=false;
  private final Foreground foreground=new Foreground();
  private final Telemetry telemetry=new Telemetry();
  private WindowManager wm;
@@ -32,14 +31,14 @@ public class MonitorService extends Service {
  }};
  private final Runnable tick=new Runnable(){public void run(){try{updatePanel();}catch(RuntimeException e){hide();if(!"Panel error".equals(status))Diagnostics.record(MonitorService.this,"panel",e);status="Panel error";}ui.postDelayed(this,1000);}};
  @Override public void onCreate(){
-  super.onCreate();Diagnostics.record(this,"service_start",null);wm=(WindowManager)getSystemService(WINDOW_SERVICE);
+  super.onCreate();wm=(WindowManager)getSystemService(WINDOW_SERVICE);
   IntentFilter f=new IntentFilter();f.addAction(Intent.ACTION_SCREEN_OFF);f.addAction(Intent.ACTION_SCREEN_ON);f.addAction(Intent.ACTION_DREAMING_STARTED);f.addAction(Intent.ACTION_DREAMING_STOPPED);registerReceiver(screen,f);
   NotificationManager nm=(NotificationManager)getSystemService(NOTIFICATION_SERVICE);
   if(Build.VERSION.SDK_INT>=26)nm.createNotificationChannel(new NotificationChannel("ptm","PTM",NotificationManager.IMPORTANCE_LOW));
   Notification.Builder b=Build.VERSION.SDK_INT>=26?new Notification.Builder(this,"ptm"):new Notification.Builder(this);
   PendingIntent pi=PendingIntent.getActivity(this,0,new Intent(this,MainActivity.class),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
   startForeground(23,b.setSmallIcon(R.drawable.ptm_notification).setContentTitle(getString(R.string.app_name)).setContentText(Prefs.tr("Read-only monitoring","Мониторинг без изменения системы")).setOngoing(true).setContentIntent(pi).build());
-  worker.scheduleWithFixedDelay(()->{try{snapshot=telemetry.sample(this,Prefs.get(this).getBoolean("root",false));reading=snapshot.text;thermal=telemetry.thermal(this);long now=android.os.SystemClock.elapsedRealtime();if(Prefs.get(this).getBoolean("history",true)&&now-lastHistory>=60000){lastHistory=now;try{HistoryStore.get(this).record(snapshot);}catch(RuntimeException e){android.util.Log.w("PTM","Local history unavailable");}}boolean missing=reading.contains("--");if(missing&&!missingPreviously)Diagnostics.record(this,"missing_sensor",null);missingPreviously=missing;}catch(Exception e){if(!"Measurements unavailable".equals(reading))Diagnostics.record(this,"sampling",e);reading="Measurements unavailable";snapshot=new SensorSnapshot(reading,java.util.Collections.emptyMap());} ui.post(()->{try{TemperatureWidget.refresh(this,reading);}catch(RuntimeException e){Diagnostics.record(this,"widget",e);}});},0,5,TimeUnit.SECONDS);
+  worker.scheduleWithFixedDelay(()->{try{snapshot=telemetry.sample(this,Prefs.get(this).getBoolean("root",false));reading=snapshot.text;thermal=telemetry.thermal(this);long now=android.os.SystemClock.elapsedRealtime();if(Prefs.get(this).getBoolean("history",true)&&now-lastHistory>=60000){lastHistory=now;try{HistoryStore.get(this).record(snapshot);}catch(RuntimeException e){android.util.Log.w("PTM","Local history unavailable");}}}catch(Exception e){if(!"Measurements unavailable".equals(reading))Diagnostics.record(this,"sampling",e);reading="Measurements unavailable";snapshot=new SensorSnapshot(reading,java.util.Collections.emptyMap());} ui.post(()->{try{TemperatureWidget.refresh(this,reading);}catch(RuntimeException e){Diagnostics.record(this,"widget",e);}});},0,5,TimeUnit.SECONDS);
   uploadWorker.scheduleWithFixedDelay(()->DiagnosticUpload.sendIfChanged(this),30,900,TimeUnit.SECONDS);
   uploadWorker.scheduleWithFixedDelay(()->{try{Updater.check(this,false);}catch(Exception ignored){}},60,3600,TimeUnit.SECONDS);
   ui.post(tick);

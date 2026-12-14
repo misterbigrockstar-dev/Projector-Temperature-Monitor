@@ -8,11 +8,11 @@ test -f "$JAR"; test -x "$TOOLS/aapt2"
 rm -rf build/classes build/tests build/dex build/generated
 mkdir -p build/classes build/tests build/dex .local
 chmod 700 .local
-javac --release 8 -d build/tests src/pro/cybernetic/projectortemperaturemonitor/{ProjectorProfile,JmgoX3,GenericThermal,SensorSnapshot,ThermalDumpParser}.java test/pro/cybernetic/projectortemperaturemonitor/ParserTest.java
+javac --release 8 -d build/tests src/pro/cybernetic/projectortemperaturemonitor/{ProjectorProfile,JmgoX3,GenericThermal,SensorSnapshot,ThermalDumpParser,Hwmon}.java test/pro/cybernetic/projectortemperaturemonitor/ParserTest.java
 java -cp build/tests pro.cybernetic.projectortemperaturemonitor.ParserTest
 "$TOOLS/aapt2" compile --dir res -o build/resources.zip
 MANIFEST=AndroidManifest.xml
-APK=PTM-0.3.5-alpha.apk
+APK=PTM-0.3.6-alpha.apk
 "$TOOLS/aapt2" link -I "$JAR" --java build/generated --manifest "$MANIFEST" -o build/unsigned.apk build/resources.zip
 javac --release 8 -cp "$JAR" -d build/classes $(find src build/generated -name '*.java')
 jar cf build/classes.jar -C build/classes .

@@ -7,6 +7,7 @@ final class Diagnostics {
  private static final String[] EVENTS={"service_start","uncaught","panel","sampling","widget","boot","icon","missing_sensor"};
  static synchronized void record(Context c,String event,Throwable error){
   try{
+   if(error==null||!isFault(event))return;
    String key="event_"+event;
    android.content.SharedPreferences p=prefs(c);
    int n=p.getInt(key,0);
@@ -14,7 +15,8 @@ final class Diagnostics {
    p.edit().putInt(key,n==Integer.MAX_VALUE?n:n+1).putString("type_"+event,detail).commit();
   }catch(RuntimeException ignored){}
  }
- static String report(Context c){
+ static boolean isFault(String event){return !event.equals("service_start")&&!event.equals("missing_sensor");}
+ static synchronized String report(Context c){
   JSONObject o=new JSONObject();
   try{
    o.put("schema",1);o.put("version",c.getPackageManager().getPackageInfo(c.getPackageName(),0).versionName);
@@ -24,7 +26,7 @@ final class Diagnostics {
    o.put("usage_permission",Foreground.allowed(c));
    JSONObject events=new JSONObject();
    for(String event:EVENTS){
-    JSONObject e=new JSONObject();e.put("count",prefs(c).getInt("event_"+event,0));e.put("type",prefs(c).getString("type_"+event,""));events.put(event,e);
+    JSONObject e=new JSONObject();e.put("count",isFault(event)?prefs(c).getInt("event_"+event,0):0);e.put("type",isFault(event)?prefs(c).getString("type_"+event,""):"");events.put(event,e);
    }
    o.put("errors",events);
    return o.toString(2);

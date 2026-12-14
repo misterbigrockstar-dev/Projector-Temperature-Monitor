@@ -2,7 +2,7 @@ package pro.cybernetic.projectortemperaturemonitor;
 public class ParserTest{
  static void eq(Double v,double expected){if(v==null||Math.abs(v-expected)>0.00001)throw new AssertionError("Expected "+expected+" got "+v);}
  static void missing(Double v){if(v!=null)throw new AssertionError("Unexpected value "+v);}
- public static void main(String[] args){
+ public static void main(String[] args)throws Exception{
  eq(JmgoX3.cpu("CPU_0_temp:64:\nCPU_1_temp:64:"),64);
  eq(JmgoX3.temp("748 * 0.0625 ~= 47"),46.75);
  eq(JmgoX3.temp("651 * 0.0625 ~= 41"),40.6875);
@@ -23,5 +23,16 @@ public class ParserTest{
  if(!ThermalDumpParser.parse("Cached temperatures:\nTemperature{mValue=29.3, mType=0, mName=soc_thermal, mStatus=0}").isEmpty())throw new AssertionError("Cached data accepted");
  if(!ThermalDumpParser.parse("Permission Denial: requires android.permission.DUMP").isEmpty())throw new AssertionError("Permission failure accepted");
  System.out.println("5 HAL parser assertions passed");
+ java.nio.file.Path root=java.nio.file.Files.createTempDirectory("ptm-hwmon-test");
+ try{
+  String[][] files={{"hwmon0/name","tmp102"},{"hwmon0/temp1_input","42000"},{"hwmon0/temp1_label","Board"},{"hwmon0/temp2_input","53000"},{"hwmon0/temp2_fault","1"},{"hwmon0/temp3_input","-5000"},{"hwmon0/temp4_input","999999"},{"hwmon1/name","unknown-analog"},{"hwmon1/temp1_input","45000"}};
+  for(String[] pair:files){java.nio.file.Path f=root.resolve(pair[0]);java.nio.file.Files.createDirectories(f.getParent());java.nio.file.Files.write(f,pair[1].getBytes("UTF-8"));}
+  java.util.Map<String,Double> hw=Hwmon.scan(root.toFile());
+  eq(hw.get("Board [hwmon0/temp1]"),42);eq(hw.get("tmp102 [hwmon0/temp3]"),-5);
+  if(hw.size()!=2)throw new AssertionError("Invalid/faulted/unknown hwmon channel: "+hw);
+  if(!Hwmon.scan(root.resolve("missing").toFile()).isEmpty())throw new AssertionError("Absent hwmon");
+  System.out.println("4 hwmon assertions passed");
+ }finally{try(java.util.stream.Stream<java.nio.file.Path> paths=java.nio.file.Files.walk(root)){for(java.nio.file.Path f:(Iterable<java.nio.file.Path>)paths.sorted(java.util.Comparator.reverseOrder())::iterator)java.nio.file.Files.delete(f);}}
+
  }
 }

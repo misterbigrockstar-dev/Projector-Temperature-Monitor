@@ -23,7 +23,7 @@ Android 6.0 и новее (API 23+). Первые испытания прово�
 
 ## Установка
 
-Текущая версия разработки: **0.3.5-alpha**. [Скачать подписанный APK](downloads/PTM-0.3.5-alpha.apk?raw=true) ([SHA-256](downloads/PTM-0.3.5-alpha.apk.sha256)). [Предыдущая версия 0.3.4-alpha](downloads/PTM-0.3.4-alpha.apk?raw=true). Установите APK, разрешите показ поверх других приложений и доступ к статистике использования, если необходима панель на рабочем столе. Root не обязателен.
+Версия в канале автоматического обновления: **0.3.5-alpha**. [Скачать подписанный APK](downloads/PTM-0.3.5-alpha.apk?raw=true) ([SHA-256](downloads/PTM-0.3.5-alpha.apk.sha256)). [Предыдущая версия 0.3.4-alpha](downloads/PTM-0.3.4-alpha.apk?raw=true). Установите APK, разрешите показ поверх других приложений и доступ к статистике использования, если необходима панель на рабочем столе. Root не обязателен.
 
 ## Обратная связь
 
@@ -67,3 +67,16 @@ Unified APK, Russian/English language selection, first-launch optional diagnosti
 
 ### English: 0.3.5-alpha
 Installed version is read dynamically from the package and shown on the main screen and updates dialog. Build and 31 parser assertions passed. On the tested Skyworth device, the thermal HAL and vendor configuration expose only soc_thermal. Additional physical sensors require a verified data source. In-app update acceptance is pending.
+
+## Тестовая сборка 0.3.6-alpha
+
+[Скачать подписанный тестовый APK](downloads/PTM-0.3.6-alpha.apk?raw=true) ([SHA-256](downloads/PTM-0.3.6-alpha.apk.sha256)).
+
+- Добавлено чтение `hwmon` для поддерживаемых драйверов с известным форматом температуры; недостоверные значения и каналы с признаком неисправности пропускаются.
+- Последовательный выбор доступного источника: профиль устройства / Linux thermal, затем hwmon, затем опциональный HAL через DUMP. Android Thermal API независимо показывает тепловой статус. Источники не объединяются вслепую: наличие второго физического датчика не гарантирует его обнаружение.
+- Штатный запуск, отсутствие доступа к датчикам и выбор резервного источника не формируют отчёт об ошибке. Неизменившиеся счётчики реальных сбоев повторно не отправляются; согласие остаётся добровольным.
+- Панель диагностики отдельно показывает ограничения совместимости и совпадающие исторические отчёты без удаления исходных данных.
+- Пройдены 35 проверок обработки показаний и 11 серверных тестов, подпись APK проверена. Испытание 0.3.6 на физическом проекторе не проведено: устройство больше недоступно. Автоматический канал оставлен на 0.3.5-alpha до проверки новой сборки.
+
+### English: 0.3.6-alpha test candidate
+Read-only hwmon discovery for recognized drivers; ordered fallbacks to standard thermal paths and optional HAL, with Android Thermal API status independently available. Reports are generated for actual exception counters, not normal starts or unavailable sensor paths. Unchanged fault fingerprints are not resent. Dashboard separates compatibility limitations from faults. All 35 parser/fixture assertions and 11 server tests passed. Signed APK is provided for manual testing only; the update feed remains at 0.3.5-alpha because physical-device validation of 0.3.6 is pending.
