@@ -12,7 +12,7 @@ javac --release 8 -d build/tests src/pro/cybernetic/projectortemperaturemonitor/
 java -cp build/tests pro.cybernetic.projectortemperaturemonitor.ParserTest
 "$TOOLS/aapt2" compile --dir res -o build/resources.zip
 MANIFEST=AndroidManifest.xml
-APK=PTM-0.3.4-alpha.apk
+APK=PTM-0.3.5-alpha.apk
 "$TOOLS/aapt2" link -I "$JAR" --java build/generated --manifest "$MANIFEST" -o build/unsigned.apk build/resources.zip
 javac --release 8 -cp "$JAR" -d build/classes $(find src build/generated -name '*.java')
 jar cf build/classes.jar -C build/classes .

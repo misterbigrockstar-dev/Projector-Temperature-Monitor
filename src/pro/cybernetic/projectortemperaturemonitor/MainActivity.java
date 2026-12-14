@@ -54,6 +54,11 @@ public class MainActivity extends Activity {
   }).setNegativeButton(android.R.string.cancel,null).show();
  }
  @Override protected void attachBaseContext(Context base){super.attachBaseContext(Prefs.localized(base));}
+ private String installedVersion(){
+  try{return getPackageManager().getPackageInfo(getPackageName(),0).versionName;}
+  catch(android.content.pm.PackageManager.NameNotFoundException e){return "--";}
+ }
+ private String versionLabel(){return Prefs.tr("Installed version: ","Установленная версия: ")+installedVersion();}
  private boolean updateBusy=false;
  private void updates(){
   if(updateBusy)return;
@@ -64,7 +69,8 @@ public class MainActivity extends Activity {
   LinearLayout list=new LinearLayout(this);list.setOrientation(1);list.setPadding(24,12,24,12);
   CheckBox automatic=new CheckBox(this);automatic.setText(Prefs.tr("Check daily","Проверять ежедневно"));automatic.setChecked(auto);
   automatic.setOnCheckedChangeListener((v,on)->p.edit().putBoolean("auto",on).apply());list.addView(automatic);
-  TextView info=new TextView(this);info.setText("0.3.0-alpha\n"+history+"\n"+p.getString("status",""));list.addView(info);
+  TextView current=new TextView(this);current.setText(versionLabel());current.setTextSize(18);list.addView(current);
+  TextView info=new TextView(this);info.setText(history+"\n"+p.getString("status",""));list.addView(info);
   button(list,Prefs.tr("Check now","Проверить сейчас"),()->{
    info.setText(Prefs.tr("Checking...","Проверка…"));
    new Thread(()->{
@@ -126,7 +132,8 @@ public class MainActivity extends Activity {
   super.onCreate(b);
   ScrollView sc=new ScrollView(this);LinearLayout l=new LinearLayout(this);l.setOrientation(1);l.setPadding(32,24,32,24);sc.addView(l);setContentView(sc);
   TextView title=new TextView(this);title.setText(getString(R.string.app_name));title.setTextSize(26);l.addView(title);
-  TextView profile=new TextView(this);profile.setText("0.3.4-alpha"+Prefs.tr(" | Profile: "," | Профиль: ")+PanelText.display(DeviceProfile.current().name(),Prefs.ru()));profile.setTextSize(16);l.addView(profile);
+  TextView version=new TextView(this);version.setText(versionLabel());version.setTextSize(18);l.addView(version);
+  TextView profile=new TextView(this);profile.setText(Prefs.tr("Profile: ","Профиль: ")+PanelText.display(DeviceProfile.current().name(),Prefs.ru()));profile.setTextSize(16);l.addView(profile);
   values=new TextView(this);values.setTextSize(24);values.setPadding(0,20,0,20);l.addView(values);
   status=new TextView(this);status.setTextSize(14);l.addView(status);
   button(l,Prefs.tr("Start monitoring","Запустить мониторинг"),()->start());

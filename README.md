@@ -23,7 +23,7 @@ Android 6.0 и новее (API 23+). Первые испытания прово�
 
 ## Установка
 
-Текущая версия разработки: **0.3.4-alpha**. [Скачать подписанный APK](downloads/PTM-0.3.4-alpha.apk?raw=true) ([SHA-256](downloads/PTM-0.3.4-alpha.apk.sha256)). [Предыдущая версия 0.3.0-alpha](downloads/PTM-0.3.0-alpha.apk?raw=true). Установите APK, разрешите показ поверх других приложений и доступ к статистике использования, если необходима панель на рабочем столе. Root не обязателен.
+Текущая версия разработки: **0.3.5-alpha**. [Скачать подписанный APK](downloads/PTM-0.3.5-alpha.apk?raw=true) ([SHA-256](downloads/PTM-0.3.5-alpha.apk.sha256)). [Предыдущая версия 0.3.4-alpha](downloads/PTM-0.3.4-alpha.apk?raw=true). Установите APK, разрешите показ поверх других приложений и доступ к статистике использования, если необходима панель на рабочем столе. Root не обязателен.
 
 ## Обратная связь
 
@@ -60,3 +60,10 @@ Experimental test build: discovery of up to 64 standard thermal zones for the ge
 
 ### English: 0.3.4-alpha
 Unified APK, Russian/English language selection, first-launch optional diagnostic consent, Android thermal status and optional HAL temperatures with an explicit ADB DUMP permission grant. DUMP is a broad debugging permission, not required for normal operation. Tested installation, service, SoC readings, history and home overlay on Skyworth 4K Google TV Stick / Android 14. No Google Play certification or completed in-app update test is claimed.
+
+## Что нового в 0.3.5-alpha
+
+Установленная версия теперь автоматически читается из APK и явно отображается в основном окне и разделе обновлений. Исправлен устаревший номер версии в диалоге обновлений. Пройдена сборка и 31 проверка обработки показаний. На Skyworth 4K Google TV Stick Android Thermal HAL и конфигурация производителя предоставляют только один датчик soc_thermal. Другие физические датчики не считаются доступными без подтверждённого источника данных. Проверка полного цикла встроенного обновления ещё не завершена.
+
+### English: 0.3.5-alpha
+Installed version is read dynamically from the package and shown on the main screen and updates dialog. Build and 31 parser assertions passed. On the tested Skyworth device, the thermal HAL and vendor configuration expose only soc_thermal. Additional physical sensors require a verified data source. In-app update acceptance is pending.

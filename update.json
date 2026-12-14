@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "versionCode": 18,
-  "version": "0.3.4-alpha",
-  "sha256": "4ebf2cde7d65fea92e7ae22489a9a411ac039434b8e137dc99d3f80308f7f53a",
-  "notes_ru": "Единый APK, русский интерфейс и выбор языка, добровольная диагностика при первом запуске, Thermal API и опциональные температуры HAL. На Skyworth Google TV проверены служба, показания SoC, история и плавающая панель. Полный цикл встроенного обновления ещё не подтверждён.",
-  "notes_en": "Unified APK, Russian/English language selection, first-launch optional diagnostics consent, Android Thermal API and optional HAL temperatures. Installation, service, SoC readings, history and home overlay tested on Skyworth Google TV. In-app update acceptance pending."
+  "versionCode": 19,
+  "version": "0.3.5-alpha",
+  "sha256": "54961a9f13a5542a0eac273e5c1c46b10f191370a12e0f1db967f8a7adacba83",
+  "notes_ru": "Номер установленной версии автоматически отображается на главном экране и в разделе обновлений. Исправлено отображение старого номера версии.",
+  "notes_en": "Display the actual installed package version on the main screen and in the update dialog; fix stale version label."
 }
