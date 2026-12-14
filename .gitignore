@@ -1,0 +1,13 @@
+/build/
+/.local/
+*.apk
+*.jks
+*.keystore
+
+/server/private/
+__pycache__/
+*.sqlite3
+*.sqlite3-*
+*.idsig
+*.env
+*.pem
