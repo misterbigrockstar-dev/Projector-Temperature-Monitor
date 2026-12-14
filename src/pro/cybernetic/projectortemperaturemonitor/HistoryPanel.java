@@ -13,7 +13,7 @@ final class HistoryPanel {
   TextView stats=new TextView(a);layout.addView(stats);
   AlertDialog dialog=new AlertDialog.Builder(a).setTitle(Prefs.tr("Temperature history","История температур")).setView(layout).setPositiveButton(android.R.string.ok,null).setNeutralButton(Prefs.tr("Clear","Очистить"),null).create();
   dialog.setOnShowListener(v->dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(w->new AlertDialog.Builder(a).setMessage(Prefs.tr("Delete local history?","Удалить локальную историю?")).setPositiveButton(android.R.string.ok,(x,y)->new Thread(()->{
-   try{HistoryStore.get(a).clear();a.runOnUiThread(()->{if(!a.isFinishing()){dialog.dismiss();show(a);}});}catch(RuntimeException e){a.runOnUiThread(()->info.setText("History unavailable"));}
+   try{HistoryStore.get(a).clear();a.runOnUiThread(()->{if(!a.isFinishing()){dialog.dismiss();show(a);}});}catch(RuntimeException e){a.runOnUiThread(()->info.setText(Prefs.tr("History unavailable","История недоступна")));}
   }).start()).setNegativeButton(android.R.string.cancel,null).show()));
   dialog.show();
   new Thread(()->{
@@ -31,11 +31,11 @@ final class HistoryPanel {
        String name=names.get(pos);graph.show(samples,name,end);
        double min=Double.POSITIVE_INFINITY,max=Double.NEGATIVE_INFINITY,sum=0;int n=0;
        for(HistoryStore.Sample s:samples){Double t=s.values.get(name);if(t!=null){min=Math.min(min,t);max=Math.max(max,t);sum+=t;n++;}}
-       stats.setText(n==0?"--":String.format(Locale.getDefault(),"Min %.1f / Avg %.1f / Max %.1f °C (%d)",min,sum/n,max,n));
+       stats.setText(n==0?"--":String.format(Prefs.locale(),Prefs.tr("Min %.1f / Avg %.1f / Max %.1f °C (%d)","Мин. %.1f / Сред. %.1f / Макс. %.1f °C (%d)"),min,sum/n,max,n));
       }
      });
     });
-   }catch(RuntimeException e){a.runOnUiThread(()->info.setText("History unavailable"));}
+   }catch(RuntimeException e){a.runOnUiThread(()->info.setText(Prefs.tr("History unavailable","История недоступна")));}
   },"ptm-history").start();
  }
 }

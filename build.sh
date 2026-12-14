@@ -8,10 +8,12 @@ test -f "$JAR"; test -x "$TOOLS/aapt2"
 rm -rf build/classes build/tests build/dex build/generated
 mkdir -p build/classes build/tests build/dex .local
 chmod 700 .local
-javac --release 8 -d build/tests src/pro/cybernetic/projectortemperaturemonitor/{ProjectorProfile,JmgoX3,GenericThermal,SensorSnapshot}.java test/pro/cybernetic/projectortemperaturemonitor/ParserTest.java
+javac --release 8 -d build/tests src/pro/cybernetic/projectortemperaturemonitor/{ProjectorProfile,JmgoX3,GenericThermal,SensorSnapshot,ThermalDumpParser}.java test/pro/cybernetic/projectortemperaturemonitor/ParserTest.java
 java -cp build/tests pro.cybernetic.projectortemperaturemonitor.ParserTest
 "$TOOLS/aapt2" compile --dir res -o build/resources.zip
-"$TOOLS/aapt2" link -I "$JAR" --java build/generated --manifest AndroidManifest.xml -o build/unsigned.apk build/resources.zip
+MANIFEST=AndroidManifest.xml
+APK=PTM-0.3.4-alpha.apk
+"$TOOLS/aapt2" link -I "$JAR" --java build/generated --manifest "$MANIFEST" -o build/unsigned.apk build/resources.zip
 javac --release 8 -cp "$JAR" -d build/classes $(find src build/generated -name '*.java')
 jar cf build/classes.jar -C build/classes .
 "$TOOLS/d8" --min-api 23 --lib "$JAR" --output build/dex build/classes.jar
@@ -26,7 +28,7 @@ if [[ ! -f .local/alpha.jks ]]; then
  python3 -c 'import secrets; print(secrets.token_hex(24))' > .local/pass
  keytool -genkeypair -keystore .local/alpha.jks -storepass:file .local/pass -keypass:file .local/pass -alias ptm-alpha -dname 'CN=PTM Alpha,O=Cybernetic Pro' -keyalg RSA -keysize 3072 -validity 3650 -storetype PKCS12
 fi
-"$TOOLS/apksigner" sign --ks .local/alpha.jks --ks-key-alias ptm-alpha --ks-pass file:.local/pass --min-sdk-version 23 --out build/PTM-0.3.0-alpha.apk build/aligned.apk
-"$TOOLS/apksigner" verify --min-sdk-version 23 --verbose --print-certs build/PTM-0.3.0-alpha.apk
-"$TOOLS/aapt" dump badging build/PTM-0.3.0-alpha.apk
-(cd build && sha256sum PTM-0.3.0-alpha.apk > PTM-0.3.0-alpha.apk.sha256 && cat PTM-0.3.0-alpha.apk.sha256)
+"$TOOLS/apksigner" sign --ks .local/alpha.jks --ks-key-alias ptm-alpha --ks-pass file:.local/pass --min-sdk-version 23 --out "build/$APK" build/aligned.apk
+"$TOOLS/apksigner" verify --min-sdk-version 23 --verbose --print-certs "build/$APK"
+"$TOOLS/aapt" dump badging "build/$APK"
+(cd build && sha256sum "$APK" > "$APK.sha256" && cat "$APK.sha256")

@@ -2,14 +2,33 @@ package pro.cybernetic.projectortemperaturemonitor;
 import java.io.*;
 final class Telemetry {
  private final ProjectorProfile profile=DeviceProfile.current();
- private long retryRootAfter=0;
+ private final ThermalDump thermalDump=new ThermalDump();
+ private long retryRootAfter=0, retryGenericAfter=0;
+ private int thermalStatus=-1;
+ private float thermalHeadroom=Float.NaN;
+ private long lastHeadroom=-30000;
+ String thermal(android.content.Context c){
+  if(android.os.Build.VERSION.SDK_INT<29)return "";
+  try{
+   android.os.PowerManager pm=(android.os.PowerManager)c.getSystemService(android.content.Context.POWER_SERVICE);
+   thermalStatus=pm.getCurrentThermalStatus();
+   long now=android.os.SystemClock.elapsedRealtime();
+   if(android.os.Build.VERSION.SDK_INT>=30&&now-lastHeadroom>=30000){lastHeadroom=now;thermalHeadroom=pm.getThermalHeadroom(0);}
+   String[] names=Prefs.ru()?new String[]{"нет ограничений","лёгкая","умеренная","сильная","критическая","аварийная","выключение"}:new String[]{"none","light","moderate","severe","critical","emergency","shutdown"};
+   String status=thermalStatus>=0&&thermalStatus<names.length?names[thermalStatus]:"--";
+   return Prefs.tr("Thermal status: ","Тепловой статус: ")+status+(Float.isNaN(thermalHeadroom)||Float.isInfinite(thermalHeadroom)||thermalHeadroom<0?"":Prefs.tr(" | Load index: "," | Индекс нагрева: ")+String.format(Prefs.locale(),"%.2f",thermalHeadroom));
+  }catch(RuntimeException e){return Prefs.tr("Thermal status unavailable","Тепловой статус недоступен");}
+ }
  private static String read(InputStream in)throws IOException{
   ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] b=new byte[512];int n;
   while((n=in.read(b))!=-1){if(out.size()+n>4096)throw new IOException("Oversized data");out.write(b,0,n);}
   return out.toString("UTF-8").trim();
  }
- SensorSnapshot sample(boolean allowRoot){
+ SensorSnapshot sample(android.content.Context c,boolean allowRoot){
+  if(profile instanceof GenericThermal){SensorSnapshot hal=thermalDump.sample(c);if(hal!=null)return hal;}
   String[] paths=profile.paths(),values=new String[paths.length];
+  long sampleTime=android.os.SystemClock.elapsedRealtime();
+  if(profile instanceof GenericThermal&&sampleTime<retryGenericAfter)return SensorSnapshot.from(profile,values);
   for(int i=0;i<paths.length;i++){try(InputStream in=new FileInputStream(paths[i])){values[i]=read(in);}catch(IOException|SecurityException ignored){}}
   long now=android.os.SystemClock.elapsedRealtime();
   if(allowRoot&&profile instanceof JmgoX3&&now>=retryRootAfter){
@@ -32,6 +51,8 @@ final class Telemetry {
     }catch(Exception ignored){retryRootAfter=now+60000;}finally{if(p!=null)p.destroy();}
    }
   }
-  return SensorSnapshot.from(profile,values);
+  SensorSnapshot snapshot=SensorSnapshot.from(profile,values);
+  if(profile instanceof GenericThermal&&snapshot.temperatures.isEmpty())retryGenericAfter=sampleTime+600000;
+  return snapshot;
  }
 }

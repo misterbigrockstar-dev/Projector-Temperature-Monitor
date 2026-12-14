@@ -22,7 +22,7 @@ final class HistoryGraph extends View {
   for(int i=0;i<=4;i++){
    float y=bottom-(bottom-top)*i/4;
    p.setColor(0xff475569);p.setStrokeWidth(d);c.drawLine(left,y,right,y,p);
-   p.setColor(0xffcbd5e1);c.drawText(String.format(Locale.getDefault(),"%.0f",lo+(hi-lo)*i/4),2*d,y,p);
+   p.setColor(0xffcbd5e1);c.drawText(String.format(Prefs.locale(),"%.0f",lo+(hi-lo)*i/4),2*d,y,p);
   }
   long start=end-HistoryStore.DAY,last=0;
   float px=0,py=0;
@@ -33,6 +33,6 @@ final class HistoryGraph extends View {
    if(last!=0&&r.time-last<=150000)c.drawLine(px,py,x,y,p);else c.drawCircle(x,y,2*d,p);
    last=r.time;px=x;py=y;
   }
-  p.setColor(0xffcbd5e1);c.drawText("-24h",left,getHeight()-5*d,p);c.drawText("Now",Math.max(left,right-28*d),getHeight()-5*d,p);
+  p.setColor(0xffcbd5e1);c.drawText(Prefs.tr("-24h","-24 ч"),left,getHeight()-5*d,p);c.drawText(Prefs.tr("Now","Сейчас"),Math.max(left,right-28*d),getHeight()-5*d,p);
  }
 }

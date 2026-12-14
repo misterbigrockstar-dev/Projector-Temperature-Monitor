@@ -43,14 +43,14 @@ final class Updater {
   try{
    Info i=fetch();boolean newer=i.code>installed(c).versionCode;
    p.edit().putLong("last_check",now).putString("status",newer?i.version:"OK").putString("available",newer?i.version:"").apply();
-   if(newer){if(p.getInt("notified",0)!=i.code){notifyUpdate(c,"PTM: new version "+i.version,i.notes,24);p.edit().putInt("notified",i.code).apply();}return i;}
+   if(newer){if(p.getInt("notified",0)!=i.code){notifyUpdate(c,Prefs.tr("PTM: new version ","PTM: новая версия ")+i.version,i.notes,24);p.edit().putInt("notified",i.code).apply();}return i;}
    ((NotificationManager)c.getSystemService(Context.NOTIFICATION_SERVICE)).cancel(24);return null;
   }catch(Exception e){p.edit().putString("status",e.getClass().getSimpleName()).apply();throw e;}
  }
  static void notifyUpdate(Context c,String title,String body,int id){
   try{
    NotificationManager n=(NotificationManager)c.getSystemService(Context.NOTIFICATION_SERVICE);
-   if(Build.VERSION.SDK_INT>=26)n.createNotificationChannel(new NotificationChannel("ptm_updates","PTM updates",NotificationManager.IMPORTANCE_DEFAULT));
+   if(Build.VERSION.SDK_INT>=26)n.createNotificationChannel(new NotificationChannel("ptm_updates",Prefs.tr("PTM updates","Обновления PTM"),NotificationManager.IMPORTANCE_DEFAULT));
    Notification.Builder b=Build.VERSION.SDK_INT>=26?new Notification.Builder(c,"ptm_updates"):new Notification.Builder(c);
    PendingIntent pi=PendingIntent.getActivity(c,id,new Intent(c,MainActivity.class).putExtra("show_updates",true),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
    n.notify(id,b.setSmallIcon(R.drawable.ptm_notification).setContentTitle(title).setContentText(body).setStyle(new Notification.BigTextStyle().bigText(body)).setContentIntent(pi).setAutoCancel(true).build());
@@ -75,7 +75,7 @@ final class Updater {
    if(next==null||!c.getPackageName().equals(next.packageName)||next.versionCode!=i.code||!i.version.equals(next.versionName)||old.signatures==null||next.signatures==null||old.signatures.length==0||!new HashSet<Signature>(Arrays.asList(old.signatures)).equals(new HashSet<Signature>(Arrays.asList(next.signatures))))throw new SecurityException("Package or signing certificate mismatch");
    if(dst.exists()&&!dst.delete())throw new IOException("Cache unavailable");
    if(!tmp.renameTo(dst))throw new IOException("Cannot save APK");
-   prefs(c).edit().putInt("pending_code",i.code).putString("pending_version",i.version).putString("pending_notes",i.notes).putString("status","APK verified").commit();
+   prefs(c).edit().putInt("pending_code",i.code).putString("pending_version",i.version).putString("pending_notes",i.notes).putString("status",Prefs.tr("APK verified","APK проверен")).commit();
   }finally{conn.disconnect();if(tmp.exists())tmp.delete();}
  }
  static void observeInstalled(Context c){
@@ -86,7 +86,7 @@ final class Updater {
     String notes=p.getInt("pending_code",0)==info.versionCode?p.getString("pending_notes",""):"";
     String log=p.getString("installed_version","")+" -> "+info.versionName+"\n"+new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm",Locale.US).format(new Date())+"\n"+notes;
     p.edit().putString("last_update",log).remove("pending_code").remove("available").commit();
-    apkFile(c).delete();notifyUpdate(c,"PTM: update installed",log,25);
+    apkFile(c).delete();notifyUpdate(c,Prefs.tr("PTM: update installed","PTM: обновление установлено"),log,25);
    }
    p.edit().putInt("installed_code",info.versionCode).putString("installed_version",info.versionName).apply();
   }catch(Exception ignored){}

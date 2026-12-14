@@ -34,9 +34,9 @@ final class WidgetStyle {
   if(v.size()>6)b.append("+").append(v.size()-6).append(" sensors\n");
   android.app.ActivityManager.MemoryInfo m=new android.app.ActivityManager.MemoryInfo();
   ((android.app.ActivityManager)c.getSystemService(Context.ACTIVITY_SERVICE)).getMemoryInfo(m);
-  if(m.totalMem>0)b.append("RAM ").append(Math.round(100.0*(m.totalMem-m.availMem)/m.totalMem)).append("%  ");
+  if(m.totalMem>0)b.append(Prefs.tr("RAM ","ОЗУ ")).append(Math.round(100.0*(m.totalMem-m.availMem)/m.totalMem)).append("%  ");
   long mins=android.os.SystemClock.elapsedRealtime()/60000;
-  b.append(Prefs.tr("Uptime ","Аптайм ")).append(mins/60).append("h ").append(mins%60).append("m");
+  b.append(Prefs.tr("Uptime ","Время работы ")).append(mins/60).append("h ").append(mins%60).append("m");
   return b.toString();
  }
  static void select(Activity a){

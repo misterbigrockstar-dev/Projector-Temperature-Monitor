@@ -18,7 +18,7 @@ public final class TemperatureWidget extends AppWidgetProvider {
   for(int id:new int[]{R.id.widget_reading,R.id.widget_fan1,R.id.widget_fan2,R.id.widget_extra}){
    v.setTextViewTextSize(id,android.util.TypedValue.COMPLEX_UNIT_SP,WidgetStyle.size(c));v.setTextColor(id,WidgetStyle.color(c));
   }
-  String extra=active?WidgetStyle.extra(c,MonitorService.snapshot):"";
+  String extra=active?WidgetStyle.extra(c,MonitorService.snapshot):"";if(active&&!MonitorService.thermal.isEmpty())extra=extra.isEmpty()?MonitorService.thermal:MonitorService.thermal+"\n"+extra;
   v.setTextViewText(R.id.widget_extra,extra);
   v.setViewVisibility(R.id.widget_extra,extra.isEmpty()?android.view.View.GONE:android.view.View.VISIBLE);
   v.setTextViewText(R.id.widget_fan1,rows[1]);

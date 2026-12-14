@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "versionCode": 14,
-  "version": "0.3.0-alpha",
-  "sha256": "5e5d38e5c26683209c0a37a002b5e6408de1be8cfb3ccf45bfadce28e0fa650e",
-  "notes_ru": "Тестовая версия: до 64 температурных зон, локальная история и график за 24 часа, статистика, экспорт CSV, расширенные настройки виджета, ОЗУ и время работы. Испытания новых функций на проекторе ещё не завершены.",
-  "notes_en": "Experimental build: up to 64 thermal zones, local history and 24-hour chart, statistics, CSV export, configurable overlay, RAM and uptime. Physical-device acceptance pending."
+  "versionCode": 18,
+  "version": "0.3.4-alpha",
+  "sha256": "4ebf2cde7d65fea92e7ae22489a9a411ac039434b8e137dc99d3f80308f7f53a",
+  "notes_ru": "Единый APK, русский интерфейс и выбор языка, добровольная диагностика при первом запуске, Thermal API и опциональные температуры HAL. На Skyworth Google TV проверены служба, показания SoC, история и плавающая панель. Полный цикл встроенного обновления ещё не подтверждён.",
+  "notes_en": "Unified APK, Russian/English language selection, first-launch optional diagnostics consent, Android Thermal API and optional HAL temperatures. Installation, service, SoC readings, history and home overlay tested on Skyworth Google TV. In-app update acceptance pending."
 }

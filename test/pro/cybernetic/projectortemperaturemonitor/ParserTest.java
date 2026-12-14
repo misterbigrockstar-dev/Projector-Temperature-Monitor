@@ -16,5 +16,12 @@ public class ParserTest{
  SensorSnapshot b=SensorSnapshot.from(new JmgoX3(),new String[]{"CPU_0_temp:64:",null,"651 * 0.0625 ~= 41",null,null,null,null,null,null});eq(b.temperatures.get("CPU"),64);eq(b.temperatures.get("T2"),40.6875);if(b.temperatures.containsKey("T1"))throw new AssertionError("fabricated temperature");
  try{a.temperatures.clear();throw new AssertionError("mutable snapshot");}catch(UnsupportedOperationException expected){}
  System.out.println("9 structured sensor assertions passed");
+ String dump="Cached temperatures:\nTemperature{mValue=29.3, mType=0, mName=soc_thermal, mStatus=0}\nCurrent temperatures from HAL:\nTemperature{mValue=49.0, mType=0, mName=soc_thermal, mStatus=0}\nTemperature{mValue=52.0, mType=1, mName=gpu_thermal, mStatus=0}\nTemperature{mValue=999, mType=0, mName=bad, mStatus=0}\nCurrent cooling devices from HAL:\nTemperature{mValue=30.0, mType=0, mName=wrong, mStatus=0}";
+ java.util.Map<String,Double> hal=ThermalDumpParser.parse(dump);
+ eq(hal.get("SoC [soc_thermal]"),49);eq(hal.get("GPU [gpu_thermal]"),52);
+ if(hal.size()!=2)throw new AssertionError("Invalid or out-of-section temperature accepted");
+ if(!ThermalDumpParser.parse("Cached temperatures:\nTemperature{mValue=29.3, mType=0, mName=soc_thermal, mStatus=0}").isEmpty())throw new AssertionError("Cached data accepted");
+ if(!ThermalDumpParser.parse("Permission Denial: requires android.permission.DUMP").isEmpty())throw new AssertionError("Permission failure accepted");
+ System.out.println("5 HAL parser assertions passed");
  }
 }

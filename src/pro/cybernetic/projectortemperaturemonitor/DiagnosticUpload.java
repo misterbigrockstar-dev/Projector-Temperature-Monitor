@@ -6,18 +6,18 @@ import java.security.MessageDigest;
 import javax.net.ssl.HttpsURLConnection;
 final class DiagnosticUpload {
  static final String DEFAULT_ENDPOINT="https://cybernetic.pro/ptm-diagnostics/v1/report";
- static String endpoint(Context c){String v=settings(c).getString("endpoint","");return v.isEmpty()?DEFAULT_ENDPOINT:v;}
+ static String endpoint(Context c){return DEFAULT_ENDPOINT;}
  static SharedPreferences settings(Context c){return c.getSharedPreferences("ptm_upload",Context.MODE_PRIVATE);}
  static boolean valid(String endpoint){
   try{URI u=new URI(endpoint);return "https".equalsIgnoreCase(u.getScheme())&&u.getHost()!=null&&u.getUserInfo()==null&&u.getRawQuery()==null&&u.getRawFragment()==null&&endpoint.length()<=300;}catch(Exception e){return false;}
  }
  static void configure(Context c,boolean consent,String endpoint){
   if(consent&&!valid(endpoint))throw new IllegalArgumentException("HTTPS endpoint required");
-  settings(c).edit().putBoolean("consent",consent).putString("endpoint",endpoint).remove("last_hash").apply();
+  settings(c).edit().putBoolean("consent",consent).putBoolean("consent_decided_v2",true).remove("endpoint").remove("last_hash").apply();
  }
  static synchronized void sendIfChanged(Context c){
   SharedPreferences p=settings(c);
-  if(!p.getBoolean("consent",false))return;
+  if(!p.getBoolean("consent_decided_v2",false)||!p.getBoolean("consent",false))return;
   String endpoint=endpoint(c);
   if(!valid(endpoint))return;
   HttpsURLConnection conn=null;

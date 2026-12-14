@@ -17,13 +17,13 @@ PTM помогает контролировать нагрев проектор�
 
 ## Совместимость
 
-Android 6.0 и новее (API 23+). Первые испытания проводились на JMGO X3 / Philips Screeneo S6. Для других устройств предусмотрен универсальный профиль Linux thermal; доступность датчиков зависит от прошивки. Совместимость с Google TV пока не подтверждена на реальном устройстве.
+Android 6.0 и новее (API 23+). Первые испытания проводились на JMGO X3 / Philips Screeneo S6. Для других устройств предусмотрен универсальный профиль Linux thermal; доступность датчиков зависит от прошивки. Проверены установка, запуск, история температур и плавающая панель на Skyworth 4K Google TV Stick с Android 14. Другие модели требуют проверки.
 
 Значение Speed вентилятора — исходное показание контроллера с неподтверждёнными единицами. PWM — коэффициент заполнения управляющего сигнала, а не реальные обороты.
 
 ## Установка
 
-Текущая версия разработки: **0.3.0-alpha**. Это экспериментальная сборка для добровольного тестирования; сборка и 26 проверок обработки датчиков пройдены, испытания новых функций на физическом проекторе ещё не выполнены. Скачайте [подписанный APK версии 0.3.0-alpha](downloads/PTM-0.3.0-alpha.apk?raw=true) ([SHA-256](downloads/PTM-0.3.0-alpha.apk.sha256)). Предыдущая сборка: [0.2.2-alpha](downloads/PTM-0.2.2-alpha.apk?raw=true). Установите APK, разрешите показ поверх других приложений и доступ к статистике использования, если необходима панель на рабочем столе. Root не обязателен.
+Текущая версия разработки: **0.3.4-alpha**. [Скачать подписанный APK](downloads/PTM-0.3.4-alpha.apk?raw=true) ([SHA-256](downloads/PTM-0.3.4-alpha.apk.sha256)). [Предыдущая версия 0.3.0-alpha](downloads/PTM-0.3.0-alpha.apk?raw=true). Установите APK, разрешите показ поверх других приложений и доступ к статистике использования, если необходима панель на рабочем столе. Root не обязателен.
 
 ## Обратная связь
 
@@ -49,3 +49,14 @@ Developer: **Cybernetic Pro**.
 ### English: 0.3.0-alpha
 
 Experimental test build: discovery of up to 64 standard thermal zones for the generic profile, local temperature history with 24-hour chart, statistics and CSV export, configurable overlay with sensor selection, font, opacity, margins and extended RAM/uptime display. Compilation and 26 parser/snapshot assertions passed; physical-device acceptance is pending. Local history is not uploaded. The update feed offers this alpha with explicit installation confirmation.
+
+## Что нового в 0.3.4-alpha
+
+- Единый APK, русский и английский интерфейс, выбор языка.
+- Добровольное согласие на отправку обезличенных диагностических данных разработчику при первом запуске; решение можно изменить в разделе конфиденциальности. История температур остаётся локальной.
+- Официальный Android Thermal API показывает тепловой статус. Абсолютные температуры зависят от доступности датчиков.
+- Дополнительный доступ к текущим температурам HAL через фиксированный запрос thermalservice требует отдельного явного предоставления широкого отладочного разрешения DUMP через ADB на доверенном устройстве. По умолчанию разрешение не выдано. Raw dumps не сохраняются и не отправляются. Root и отключение SELinux для HAL не требуются. Без DUMP используются доступные обычному приложению датчики и Thermal API.
+- На Skyworth 4K Google TV Stick (Android 14) подтверждены установка подписанной сборки, фоновая служба, показ температуры SoC с ранее предоставленным DUMP, история и статистика, окно плавающей панели на домашнем экране. Полный цикл встроенного обновления и проверка Play Protect не подтверждены.
+
+### English: 0.3.4-alpha
+Unified APK, Russian/English language selection, first-launch optional diagnostic consent, Android thermal status and optional HAL temperatures with an explicit ADB DUMP permission grant. DUMP is a broad debugging permission, not required for normal operation. Tested installation, service, SoC readings, history and home overlay on Skyworth 4K Google TV Stick / Android 14. No Google Play certification or completed in-app update test is claimed.
