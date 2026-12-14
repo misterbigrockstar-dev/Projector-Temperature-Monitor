@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "versionCode": 13,
+  "version": "0.2.2-alpha",
+  "sha256": "f8dd755a7cf4935f44f6ab31b788a75368c328aef1d3af3e3b494372a0acb811",
+  "notes_ru": "Растровая иконка APK, баннер Android TV, девять позиций плавающей панели, проверка обновлений GitHub и журнал установок, предустановленный адрес добровольной диагностики.",
+  "notes_en": "PNG APK icon, Android TV banner, nine overlay positions, GitHub update checks and installation history, default opt-in diagnostics endpoint."
+}

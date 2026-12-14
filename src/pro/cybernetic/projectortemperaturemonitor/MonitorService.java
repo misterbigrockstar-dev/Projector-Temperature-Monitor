@@ -18,6 +18,7 @@ public class MonitorService extends Service {
  private final Telemetry telemetry=new Telemetry();
  private WindowManager wm;
  private View panel;
+ private int panelPosition=-1;
  private boolean dreaming=false;
  private final BroadcastReceiver screen=new BroadcastReceiver(){public void onReceive(Context c,Intent i){
   String a=i.getAction();
@@ -36,6 +37,7 @@ public class MonitorService extends Service {
   startForeground(23,b.setSmallIcon(R.drawable.ptm_notification).setContentTitle(getString(R.string.app_name)).setContentText("Read-only monitoring").setOngoing(true).setContentIntent(pi).build());
   worker.scheduleWithFixedDelay(()->{try{reading=telemetry.sample(Prefs.get(this).getBoolean("root",false));boolean missing=reading.contains("--");if(missing&&!missingPreviously)Diagnostics.record(this,"missing_sensor",null);missingPreviously=missing;}catch(Exception e){if(!"Measurements unavailable".equals(reading))Diagnostics.record(this,"sampling",e);reading="Measurements unavailable";} ui.post(()->{try{TemperatureWidget.refresh(this,reading);}catch(RuntimeException e){Diagnostics.record(this,"widget",e);}});},0,5,TimeUnit.SECONDS);
   uploadWorker.scheduleWithFixedDelay(()->DiagnosticUpload.sendIfChanged(this),30,900,TimeUnit.SECONDS);
+  uploadWorker.scheduleWithFixedDelay(()->{try{Updater.check(this,false);}catch(Exception ignored){}},60,3600,TimeUnit.SECONDS);
   ui.post(tick);
  }
  @Override public int onStartCommand(Intent i,int flags,int id){if(!Prefs.get(this).getBoolean("enabled",false)){stopSelf();return START_NOT_STICKY;}return START_STICKY;}
@@ -48,11 +50,15 @@ public class MonitorService extends Service {
   boolean show=Prefs.get(this).getBoolean("enabled",false)&&Settings.canDrawOverlays(this)&&power.isInteractive()&&!key.isKeyguardLocked()&&!dreaming
       &&(mode==Prefs.ALL||(mode==Prefs.DESKTOP&&Foreground.isHome(this,active)));
   if(!show){hide();status="Panel hidden"+(mode==Prefs.DESKTOP&&!Foreground.allowed(this)?" (usage access required)":"");return;}
+  int position=Math.max(0,Math.min(8,p.getInt("position",8)));
+  if(panel!=null&&panelPosition!=position)hide();
   if(panel==null){
    panel=LayoutInflater.from(this).inflate(R.layout.temperature_widget,null);
    int type=Build.VERSION.SDK_INT>=26?WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY:WindowManager.LayoutParams.TYPE_PHONE;
    WindowManager.LayoutParams lp=new WindowManager.LayoutParams(-2,-2,type,WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE|WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE|WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,android.graphics.PixelFormat.TRANSLUCENT);
-   lp.gravity=Gravity.BOTTOM|Gravity.RIGHT;lp.x=24;lp.y=24;wm.addView(panel,lp);
+   int[] vertical={Gravity.TOP,Gravity.CENTER_VERTICAL,Gravity.BOTTOM};int[] horizontal={Gravity.LEFT,Gravity.CENTER_HORIZONTAL,Gravity.RIGHT};
+   lp.gravity=vertical[position/3]|horizontal[position%3];
+   lp.x=position%3==1?0:24;lp.y=position/3==1?0:24;wm.addView(panel,lp);panelPosition=position;
   }
   String[] rows=PanelText.lines(reading,Prefs.ru());
   int[] ids={R.id.widget_reading,R.id.widget_fan1,R.id.widget_fan2};
