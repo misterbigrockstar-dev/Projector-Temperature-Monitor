@@ -9,5 +9,12 @@ public class ParserTest{
  eq(JmgoX3.pwm("196","500"),39.2);
  missing(JmgoX3.cpu("Permission denied"));missing(JmgoX3.temp(null));missing(JmgoX3.temp("748 * 0.125 ~= 47"));missing(JmgoX3.pwm("196","0"));missing(JmgoX3.pwm("501","500"));
  String report=new JmgoX3().describe(new String[]{null,null,null,"100","196","500","100","196","500"}); if(!report.contains("FAN 1  100 \u00b7 PWM 39.2%") || !report.contains("FAN 2  100 \u00b7 PWM 39.2%") || report.contains("Speed 100")) throw new AssertionError(report); eq(GenericThermal.temperature("42000"),42);eq(GenericThermal.temperature("-5000"),-5);missing(GenericThermal.temperature("42"));missing(GenericThermal.temperature("999999"));missing(GenericThermal.temperature("Permission denied"));if(!new GenericThermal().describe(new String[]{"cpu-thermal","42000","gpu","51000"}).equals("CPU 42.0 \u00b0C  GPU 51.0 \u00b0C"))throw new AssertionError("Generic thermal format");if(!new GenericThermal().describe(new String[0]).equals("Thermal sensors --"))throw new AssertionError("Generic missing values");System.out.println("17 parser assertions passed");
+ String[] zones=new String[128];zones[0]="cpu0";zones[1]="42000";zones[2]="cpu1";zones[3]="43000";zones[126]="gpu";zones[127]="51000";
+ SensorSnapshot a=SensorSnapshot.from(new GenericThermal(),zones);
+ if(a.temperatures.size()!=3)throw new AssertionError("all sensors");eq(a.temperatures.get("CPU [TZ0]"),42);eq(a.temperatures.get("CPU [TZ1]"),43);eq(a.temperatures.get("GPU [TZ63]"),51);
+ if(new GenericThermal().paths().length!=128)throw new AssertionError("64 zones");
+ SensorSnapshot b=SensorSnapshot.from(new JmgoX3(),new String[]{"CPU_0_temp:64:",null,"651 * 0.0625 ~= 41",null,null,null,null,null,null});eq(b.temperatures.get("CPU"),64);eq(b.temperatures.get("T2"),40.6875);if(b.temperatures.containsKey("T1"))throw new AssertionError("fabricated temperature");
+ try{a.temperatures.clear();throw new AssertionError("mutable snapshot");}catch(UnsupportedOperationException expected){}
+ System.out.println("9 structured sensor assertions passed");
  }
 }

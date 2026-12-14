@@ -8,7 +8,7 @@ final class Telemetry {
   while((n=in.read(b))!=-1){if(out.size()+n>4096)throw new IOException("Oversized data");out.write(b,0,n);}
   return out.toString("UTF-8").trim();
  }
- String sample(boolean allowRoot){
+ SensorSnapshot sample(boolean allowRoot){
   String[] paths=profile.paths(),values=new String[paths.length];
   for(int i=0;i<paths.length;i++){try(InputStream in=new FileInputStream(paths[i])){values[i]=read(in);}catch(IOException|SecurityException ignored){}}
   long now=android.os.SystemClock.elapsedRealtime();
@@ -32,6 +32,6 @@ final class Telemetry {
     }catch(Exception ignored){retryRootAfter=now+60000;}finally{if(p!=null)p.destroy();}
    }
   }
-  return profile.describe(values);
+  return SensorSnapshot.from(profile,values);
  }
 }

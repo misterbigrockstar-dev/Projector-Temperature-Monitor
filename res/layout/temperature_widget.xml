@@ -9,4 +9,5 @@
 <ImageView android:layout_width="15dp" android:layout_height="15dp" android:src="@drawable/ptm_fan" android:layout_marginRight="5dp"/>
 <TextView android:id="@+id/widget_fan2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#E2E8F0" android:textSize="13sp" android:includeFontPadding="false"/>
 </LinearLayout>
+<TextView android:id="@+id/widget_extra" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#E2E8F0" android:textSize="13sp" android:layout_marginTop="4dp" android:visibility="gone"/>
 </LinearLayout>

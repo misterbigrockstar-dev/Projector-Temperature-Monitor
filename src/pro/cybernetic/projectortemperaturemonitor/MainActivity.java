@@ -64,7 +64,7 @@ public class MainActivity extends Activity {
   LinearLayout list=new LinearLayout(this);list.setOrientation(1);list.setPadding(24,12,24,12);
   CheckBox automatic=new CheckBox(this);automatic.setText(Prefs.tr("Check daily","Check daily"));automatic.setChecked(auto);
   automatic.setOnCheckedChangeListener((v,on)->p.edit().putBoolean("auto",on).apply());list.addView(automatic);
-  TextView info=new TextView(this);info.setText("0.2.2-alpha\n"+history+"\n"+p.getString("status",""));list.addView(info);
+  TextView info=new TextView(this);info.setText("0.3.0-alpha\n"+history+"\n"+p.getString("status",""));list.addView(info);
   button(list,Prefs.tr("Check now","Check now"),()->{
    info.setText("Checking...");
    new Thread(()->{
@@ -103,19 +103,40 @@ public class MainActivity extends Activity {
    }catch(Exception e){runOnUiThread(()->Toast.makeText(this,"Update failed: "+e.getClass().getSimpleName(),Toast.LENGTH_LONG).show());}
   },"ptm-download").start();
  }
+ private static final int EXPORT_HISTORY=303;
+ private void exportHistory(){
+  Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("text/csv").putExtra(Intent.EXTRA_TITLE,"PTM-temperatures.csv");
+  try{startActivityForResult(i,EXPORT_HISTORY);}catch(ActivityNotFoundException e){Toast.makeText(this,Prefs.tr("File picker unavailable","На этой прошивке нет выбора файла"),Toast.LENGTH_LONG).show();}
+ }
+ @Override protected void onActivityResult(int request,int result,Intent data){
+  super.onActivityResult(request,result,data);
+  if(request!=EXPORT_HISTORY||result!=RESULT_OK||data==null||data.getData()==null)return;
+  Uri destination=data.getData();
+  new Thread(()->{
+   try(java.io.OutputStream stream=getContentResolver().openOutputStream(destination,"w")){
+    if(stream==null)throw new java.io.IOException("No stream");
+    try(java.io.Writer writer=new java.io.BufferedWriter(new java.io.OutputStreamWriter(stream,"UTF-8"))){HistoryStore.get(this).writeCsv(writer);}
+    runOnUiThread(()->Toast.makeText(this,Prefs.tr("CSV saved","CSV сохранён"),Toast.LENGTH_LONG).show());
+   }catch(Exception e){runOnUiThread(()->Toast.makeText(this,Prefs.tr("CSV export failed","Ошибка экспорта CSV"),Toast.LENGTH_LONG).show());}
+  },"ptm-export").start();
+ }
  private void settings(Intent i){try{startActivity(i);}catch(ActivityNotFoundException e){Toast.makeText(this,"Settings screen unavailable on this firmware",Toast.LENGTH_LONG).show();}}
  private void start(){Prefs.get(this).edit().putBoolean("enabled",true).apply();Intent s=new Intent(this,MonitorService.class);if(Build.VERSION.SDK_INT>=26)startForegroundService(s);else startService(s);}
  @Override public void onCreate(Bundle b){
   super.onCreate(b);
   ScrollView sc=new ScrollView(this);LinearLayout l=new LinearLayout(this);l.setOrientation(1);l.setPadding(32,24,32,24);sc.addView(l);setContentView(sc);
   TextView title=new TextView(this);title.setText(getString(R.string.app_name));title.setTextSize(26);l.addView(title);
-  TextView profile=new TextView(this);profile.setText("0.2.2-alpha | Profile: "+DeviceProfile.current().name());profile.setTextSize(16);l.addView(profile);
+  TextView profile=new TextView(this);profile.setText("0.3.0-alpha | Profile: "+DeviceProfile.current().name());profile.setTextSize(16);l.addView(profile);
   values=new TextView(this);values.setTextSize(24);values.setPadding(0,20,0,20);l.addView(values);
   status=new TextView(this);status.setTextSize(14);l.addView(status);
   button(l,"Start monitoring",()->start());
   button(l,"Stop monitoring",()->{Prefs.get(this).edit().putBoolean("enabled",false).apply();stopService(new Intent(this,MonitorService.class));});
   button(l,Prefs.tr("Appearance / Icon theme","Оформление / Тема иконки"),()->chooseIcon());
   button(l,Prefs.tr("Widget position","Позиция виджета"),()->choosePosition());
+  button(l,Prefs.tr("Widget appearance","Оформление виджета"),()->WidgetStyle.show(this));
+  button(l,Prefs.tr("Temperature history","История температур"),()->HistoryPanel.show(this));
+  button(l,Prefs.tr("Export temperature CSV","Экспорт температур CSV"),()->exportHistory());
+  button(l,Prefs.tr("Detected sensors","Обнаруженные датчики"),()->new AlertDialog.Builder(this).setTitle(Prefs.tr("Sensors","Датчики")).setMessage(MonitorService.snapshot.temperatures.isEmpty()?Prefs.tr("No readable sensors","Нет доступных датчиков"):MonitorService.snapshot.inventory()).setPositiveButton(android.R.string.ok,null).show());
   button(l,"PTM updates",()->updates());
   button(l,"Diagnostics / privacy",()->diagnosticSettings());
   button(l,"Allow overlay",()->settings(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,Uri.parse("package:"+getPackageName()))));

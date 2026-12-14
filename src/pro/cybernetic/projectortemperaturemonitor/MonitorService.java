@@ -9,6 +9,8 @@ import android.widget.*;
 import java.util.concurrent.*;
 public class MonitorService extends Service {
  static volatile String reading="Waiting for measurements";
+ static volatile SensorSnapshot snapshot=new SensorSnapshot("Waiting",java.util.Collections.emptyMap());
+ private long lastHistory=-60000;
  static volatile String status="Stopped";
  private final Handler ui=new Handler(Looper.getMainLooper());
  private final ScheduledExecutorService worker=Executors.newSingleThreadScheduledExecutor();
@@ -18,7 +20,8 @@ public class MonitorService extends Service {
  private final Telemetry telemetry=new Telemetry();
  private WindowManager wm;
  private View panel;
- private int panelPosition=-1;
+ private int panelPosition=-1,panelMargin=-1;
+ private String panelStyle="";
  private boolean dreaming=false;
  private final BroadcastReceiver screen=new BroadcastReceiver(){public void onReceive(Context c,Intent i){
   String a=i.getAction();
@@ -35,7 +38,7 @@ public class MonitorService extends Service {
   Notification.Builder b=Build.VERSION.SDK_INT>=26?new Notification.Builder(this,"ptm"):new Notification.Builder(this);
   PendingIntent pi=PendingIntent.getActivity(this,0,new Intent(this,MainActivity.class),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
   startForeground(23,b.setSmallIcon(R.drawable.ptm_notification).setContentTitle(getString(R.string.app_name)).setContentText("Read-only monitoring").setOngoing(true).setContentIntent(pi).build());
-  worker.scheduleWithFixedDelay(()->{try{reading=telemetry.sample(Prefs.get(this).getBoolean("root",false));boolean missing=reading.contains("--");if(missing&&!missingPreviously)Diagnostics.record(this,"missing_sensor",null);missingPreviously=missing;}catch(Exception e){if(!"Measurements unavailable".equals(reading))Diagnostics.record(this,"sampling",e);reading="Measurements unavailable";} ui.post(()->{try{TemperatureWidget.refresh(this,reading);}catch(RuntimeException e){Diagnostics.record(this,"widget",e);}});},0,5,TimeUnit.SECONDS);
+  worker.scheduleWithFixedDelay(()->{try{snapshot=telemetry.sample(Prefs.get(this).getBoolean("root",false));reading=snapshot.text;long now=android.os.SystemClock.elapsedRealtime();if(Prefs.get(this).getBoolean("history",true)&&now-lastHistory>=60000){lastHistory=now;try{HistoryStore.get(this).record(snapshot);}catch(RuntimeException e){android.util.Log.w("PTM","Local history unavailable");}}boolean missing=reading.contains("--");if(missing&&!missingPreviously)Diagnostics.record(this,"missing_sensor",null);missingPreviously=missing;}catch(Exception e){if(!"Measurements unavailable".equals(reading))Diagnostics.record(this,"sampling",e);reading="Measurements unavailable";snapshot=new SensorSnapshot(reading,java.util.Collections.emptyMap());} ui.post(()->{try{TemperatureWidget.refresh(this,reading);}catch(RuntimeException e){Diagnostics.record(this,"widget",e);}});},0,5,TimeUnit.SECONDS);
   uploadWorker.scheduleWithFixedDelay(()->DiagnosticUpload.sendIfChanged(this),30,900,TimeUnit.SECONDS);
   uploadWorker.scheduleWithFixedDelay(()->{try{Updater.check(this,false);}catch(Exception ignored){}},60,3600,TimeUnit.SECONDS);
   ui.post(tick);
@@ -51,22 +54,27 @@ public class MonitorService extends Service {
       &&(mode==Prefs.ALL||(mode==Prefs.DESKTOP&&Foreground.isHome(this,active)));
   if(!show){hide();status="Panel hidden"+(mode==Prefs.DESKTOP&&!Foreground.allowed(this)?" (usage access required)":"");return;}
   int position=Math.max(0,Math.min(8,p.getInt("position",8)));
-  if(panel!=null&&panelPosition!=position)hide();
+  int margin=(int)(WidgetStyle.margin(this)*getResources().getDisplayMetrics().density+.5f);
+  if(panel!=null&&(panelPosition!=position||panelMargin!=margin))hide();
   if(panel==null){
    panel=LayoutInflater.from(this).inflate(R.layout.temperature_widget,null);
    int type=Build.VERSION.SDK_INT>=26?WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY:WindowManager.LayoutParams.TYPE_PHONE;
    WindowManager.LayoutParams lp=new WindowManager.LayoutParams(-2,-2,type,WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE|WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE|WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,android.graphics.PixelFormat.TRANSLUCENT);
    int[] vertical={Gravity.TOP,Gravity.CENTER_VERTICAL,Gravity.BOTTOM};int[] horizontal={Gravity.LEFT,Gravity.CENTER_HORIZONTAL,Gravity.RIGHT};
    lp.gravity=vertical[position/3]|horizontal[position%3];
-   lp.x=position%3==1?0:24;lp.y=position/3==1?0:24;wm.addView(panel,lp);panelPosition=position;
+   lp.x=position%3==1?0:margin;lp.y=position/3==1?0:margin;wm.addView(panel,lp);panelPosition=position;panelMargin=margin;panelStyle="";
   }
+  String style=WidgetStyle.size(this)+":"+WidgetStyle.color(this)+":"+WidgetStyle.opacity(this);
+  if(!style.equals(panelStyle)){WidgetStyle.apply(this,panel);panelStyle=style;}
   String[] rows=PanelText.lines(reading,Prefs.ru());
+  rows[0]=WidgetStyle.header(this,snapshot,rows[0]);
   int[] ids={R.id.widget_reading,R.id.widget_fan1,R.id.widget_fan2};
   for(int j=0;j<ids.length;j++)((TextView)panel.findViewById(ids[j])).setText(rows[j]);
-  panel.findViewById(R.id.fan1_row).setVisibility(rows[1].isEmpty()?View.GONE:View.VISIBLE);
-  panel.findViewById(R.id.fan2_row).setVisibility(rows[2].isEmpty()?View.GONE:View.VISIBLE);
+  panel.findViewById(R.id.fan1_row).setVisibility(!WidgetStyle.fans(this)||rows[1].isEmpty()?View.GONE:View.VISIBLE);
+  panel.findViewById(R.id.fan2_row).setVisibility(!WidgetStyle.fans(this)||rows[2].isEmpty()?View.GONE:View.VISIBLE);
+  TextView extra=panel.findViewById(R.id.widget_extra);String more=WidgetStyle.extra(this,snapshot);extra.setText(more);extra.setVisibility(more.isEmpty()?View.GONE:View.VISIBLE);
   status="Panel visible";
  }
  @Override public IBinder onBind(Intent i){return null;}
- @Override public void onDestroy(){ui.removeCallbacks(tick);worker.shutdownNow();uploadWorker.shutdownNow();hide();unregisterReceiver(screen);status="Stopped";try{TemperatureWidget.refresh(this,"Monitoring stopped. Open PTM.");}catch(RuntimeException ignored){}stopForeground(true);super.onDestroy();}
+ @Override public void onDestroy(){ui.removeCallbacks(tick);worker.shutdownNow();uploadWorker.shutdownNow();hide();unregisterReceiver(screen);status="Stopped";snapshot=new SensorSnapshot("Monitoring stopped",java.util.Collections.emptyMap());try{TemperatureWidget.refresh(this,"Monitoring stopped. Open PTM.");}catch(RuntimeException ignored){}stopForeground(true);super.onDestroy();}
 }

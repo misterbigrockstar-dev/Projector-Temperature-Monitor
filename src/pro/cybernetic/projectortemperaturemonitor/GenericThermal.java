@@ -1,7 +1,7 @@
 package pro.cybernetic.projectortemperaturemonitor;
 import java.util.Locale;
 final class GenericThermal implements ProjectorProfile {
- private static final int ZONES=16;
+ private static final int ZONES=64;
  public String name(){return "Generic Linux thermal";}
  public String[] paths(){
   String[] p=new String[ZONES*2];

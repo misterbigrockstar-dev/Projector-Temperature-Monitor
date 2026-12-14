@@ -8,3 +8,5 @@ PTM does not control cooling hardware. Actual fan RPM is not confirmed for the i
 The development receiver stores only validated report bodies and receipt times, not network addresses. Proposed retention: 30 days or 10,000 reports. There is no public receiver yet. Reports cannot measure unique installations.
 
 PTM checks GitHub update metadata over HTTPS at startup and once per day while monitoring runs, unless disabled in settings. The default diagnostics receiver is https://cybernetic.pro/ptm-diagnostics/v1/report. Diagnostic upload remains off until explicitly enabled. The last delivery status is shown in settings.
+
+Temperature history is stored locally in the app-private SQLite database. It records valid temperatures with timestamps, not usage history or video content. It can be disabled, cleared, or explicitly exported by the user. It is not uploaded as diagnostics. Old rows are pruned on recording.

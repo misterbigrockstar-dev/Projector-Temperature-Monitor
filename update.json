@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "versionCode": 13,
-  "version": "0.2.2-alpha",
-  "sha256": "f8dd755a7cf4935f44f6ab31b788a75368c328aef1d3af3e3b494372a0acb811",
-  "notes_ru": "Растровая иконка APK, баннер Android TV, девять позиций плавающей панели, проверка обновлений GitHub и журнал установок, предустановленный адрес добровольной диагностики.",
-  "notes_en": "PNG APK icon, Android TV banner, nine overlay positions, GitHub update checks and installation history, default opt-in diagnostics endpoint."
+  "versionCode": 14,
+  "version": "0.3.0-alpha",
+  "sha256": "5e5d38e5c26683209c0a37a002b5e6408de1be8cfb3ccf45bfadce28e0fa650e",
+  "notes_ru": "Тестовая версия: до 64 температурных зон, локальная история и график за 24 часа, статистика, экспорт CSV, расширенные настройки виджета, ОЗУ и время работы. Испытания новых функций на проекторе ещё не завершены.",
+  "notes_en": "Experimental build: up to 64 thermal zones, local history and 24-hour chart, statistics, CSV export, configurable overlay, RAM and uptime. Physical-device acceptance pending."
 }

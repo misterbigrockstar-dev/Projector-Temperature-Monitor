@@ -12,11 +12,19 @@ public final class TemperatureWidget extends AppWidgetProvider {
   if(ids.length==0)return;
   RemoteViews v=new RemoteViews(c.getPackageName(),R.layout.temperature_widget);
   String[] rows=PanelText.lines(reading,Prefs.ru());
+  boolean active=Prefs.get(c).getBoolean("enabled",false)&&reading.equals(MonitorService.snapshot.text);
+  if(active)rows[0]=WidgetStyle.header(c,MonitorService.snapshot,rows[0]);
   v.setTextViewText(R.id.widget_reading,rows[0]);
+  for(int id:new int[]{R.id.widget_reading,R.id.widget_fan1,R.id.widget_fan2,R.id.widget_extra}){
+   v.setTextViewTextSize(id,android.util.TypedValue.COMPLEX_UNIT_SP,WidgetStyle.size(c));v.setTextColor(id,WidgetStyle.color(c));
+  }
+  String extra=active?WidgetStyle.extra(c,MonitorService.snapshot):"";
+  v.setTextViewText(R.id.widget_extra,extra);
+  v.setViewVisibility(R.id.widget_extra,extra.isEmpty()?android.view.View.GONE:android.view.View.VISIBLE);
   v.setTextViewText(R.id.widget_fan1,rows[1]);
   v.setTextViewText(R.id.widget_fan2,rows[2]);
-  v.setViewVisibility(R.id.fan1_row,rows[1].isEmpty()?android.view.View.GONE:android.view.View.VISIBLE);
-  v.setViewVisibility(R.id.fan2_row,rows[2].isEmpty()?android.view.View.GONE:android.view.View.VISIBLE);
+  v.setViewVisibility(R.id.fan1_row,!WidgetStyle.fans(c)||rows[1].isEmpty()?android.view.View.GONE:android.view.View.VISIBLE);
+  v.setViewVisibility(R.id.fan2_row,!WidgetStyle.fans(c)||rows[2].isEmpty()?android.view.View.GONE:android.view.View.VISIBLE);
   v.setOnClickPendingIntent(R.id.widget_root,PendingIntent.getActivity(c,1,new Intent(c,MainActivity.class),PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE));
   manager.updateAppWidget(ids,v);
  }
