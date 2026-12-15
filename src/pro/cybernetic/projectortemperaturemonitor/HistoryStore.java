@@ -5,8 +5,9 @@ import android.database.sqlite.*;
 import org.json.*;
 import java.util.*;
 final class HistoryStore extends SQLiteOpenHelper {
- static final long DAY=86400000L;
- static final int CAP=10080;
+ static final long DAY=HistoryRetention.DAY;
+ static final int CAP=HistoryRetention.CAP;
+ private long lastPrune=-1;
  static final class Sample{
   final long time;final Map<String,Double> values;
   Sample(long t,Map<String,Double> v){time=t;values=v;}
@@ -18,22 +19,36 @@ final class HistoryStore extends SQLiteOpenHelper {
  private HistoryStore(Context c){super(c,"ptm_history.db",null,1);}
  @Override public void onCreate(SQLiteDatabase db){db.execSQL("CREATE TABLE samples (time INTEGER PRIMARY KEY, data TEXT NOT NULL)");}
  @Override public void onUpgrade(SQLiteDatabase db,int old,int now){throw new IllegalStateException("Unknown history schema");}
- synchronized void record(SensorSnapshot snapshot){
+ synchronized boolean record(SensorSnapshot snapshot){
   long elapsed=android.os.SystemClock.elapsedRealtime();
-  if(!snapshot.freshForHistory(elapsed))return;
+  if(!snapshot.freshForHistory(elapsed))return false;
   long now=System.currentTimeMillis()-snapshot.ageMs(elapsed);
   JSONObject data=new JSONObject(snapshot.temperatures);
   SQLiteDatabase db=getWritableDatabase();db.beginTransaction();
   try{
    ContentValues v=new ContentValues();v.put("time",now);v.put("data",data.toString());
    if(db.insertWithOnConflict("samples",null,v,SQLiteDatabase.CONFLICT_REPLACE)==-1)throw new SQLiteException("History insert failed");
-   db.delete("samples","time < ?",new String[]{Long.toString(now-7*DAY)});
-   db.execSQL("DELETE FROM samples WHERE time IN (SELECT time FROM samples ORDER BY time DESC LIMIT -1 OFFSET "+CAP+")");
+   pruneRows(db,System.currentTimeMillis());
    db.setTransactionSuccessful();
   }finally{db.endTransaction();}
+  lastPrune=elapsed;
+  return true;
  }
- synchronized List<Sample> recent(long duration){
-  long now=System.currentTimeMillis();
+ private static void pruneRows(SQLiteDatabase db,long now){
+  db.execSQL(HistoryRetention.DELETE_OLD,new Object[]{HistoryRetention.cutoff(now)});
+  db.execSQL(HistoryRetention.DELETE_EXCESS);
+ }
+ synchronized void prune(boolean force){
+  long elapsed=android.os.SystemClock.elapsedRealtime();
+  if(!force&&!HistoryRetention.due(lastPrune,elapsed))return;
+  SQLiteDatabase db=getWritableDatabase();db.beginTransaction();
+  try{pruneRows(db,System.currentTimeMillis());db.setTransactionSuccessful();}finally{db.endTransaction();}
+  lastPrune=elapsed;
+ }
+ synchronized List<Sample> recent(long duration){return recent(duration,System.currentTimeMillis());}
+ synchronized List<Sample> recent(long duration,long now){
+  prune(false);
+  duration=HistoryRetention.duration(duration);
   List<Sample> out=new ArrayList<>();
   try(Cursor c=getReadableDatabase().query("samples",new String[]{"time","data"},"time >= ? AND time <= ?",new String[]{Long.toString(now-duration),Long.toString(now)},null,null,"time ASC")){
    while(c.moveToNext()){
@@ -46,11 +61,12 @@ final class HistoryStore extends SQLiteOpenHelper {
   }return out;
  }
  synchronized void writeCsv(java.io.Writer out)throws java.io.IOException{
+  prune(false);
   out.write("timestamp_utc,sensor,temperature_c\n");
   java.text.SimpleDateFormat format=new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",Locale.US);
   format.setTimeZone(TimeZone.getTimeZone("UTC"));
   long now=System.currentTimeMillis();
-  try(Cursor c=getReadableDatabase().query("samples",new String[]{"time","data"},"time >= ? AND time <= ?",new String[]{Long.toString(now-7*DAY),Long.toString(now)},null,null,"time ASC")){
+  try(Cursor c=getReadableDatabase().query("samples",new String[]{"time","data"},"time >= ? AND time <= ?",new String[]{Long.toString(HistoryRetention.cutoff(now)),Long.toString(now)},null,null,"time ASC")){
    while(c.moveToNext()){
     try{
      JSONObject obj=new JSONObject(c.getString(1));Iterator<String> keys=obj.keys();

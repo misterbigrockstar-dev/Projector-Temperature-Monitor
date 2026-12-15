@@ -1,0 +1,19 @@
+<resources>
+ <string name="app_name">Моніторинг температури проєкторів</string>
+ <string name="update_available">Доступна нова версія</string>
+ <string name="heat_settings">Попередження про перегрів</string>
+ <string name="heat_intro">Задавайте пороги кожного датчика за даними виробника. Безпечна температура за замовчуванням не задана. PTM не запобігає перегріву.</string>
+ <string name="heat_no_sensors">Запустіть моніторинг для виявлення датчиків.</string>
+ <string name="heat_warning_limit">Поріг попередження (°C)</string>
+ <string name="heat_critical_limit">Критичний поріг (°C)</string>
+ <string name="heat_remove">Вимкнути попередження датчика</string>
+ <string name="heat_invalid">Введіть пороги від −40 до 150 °C: критичний має бути вищим за попереджувальний.</string>
+ <string name="heat_warn">Висока температура</string>
+ <string name="heat_critical">Критична температура</string>
+ <string name="heat_unknown">Немає даних раніше нагрітого датчика</string>
+ <string name="heat_channel">Температурні попередження</string>
+ <string name="heat_advice">Перевірте вентиляцію та дотримуйтеся інструкцій виробника проєктора.</string>
+ <string name="heat_set">Зберегти</string>
+ <string name="monitoring_switch">Моніторинг</string>
+ <string name="position_cancel">Скасувати</string>
+</resources>

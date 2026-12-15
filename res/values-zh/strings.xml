@@ -14,4 +14,6 @@
  <string name="heat_channel">温度警报</string>
  <string name="heat_advice">请检查通风并遵循投影仪厂商说明。</string>
  <string name="heat_set">保存</string>
+ <string name="monitoring_switch">监测</string>
+ <string name="position_cancel">取消</string>
 </resources>

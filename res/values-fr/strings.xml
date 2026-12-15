@@ -1,0 +1,19 @@
+<resources>
+ <string name="app_name">Surveillance de la température des projecteurs</string>
+ <string name="update_available">Nouvelle version disponible</string>
+ <string name="heat_settings">Alertes de surchauffe</string>
+ <string name="heat_intro">Définissez les limites de chaque capteur selon les spécifications du fabricant. Aucune température sûre par défaut. PTM ne peut pas empêcher la surchauffe.</string>
+ <string name="heat_no_sensors">Démarrez la surveillance pour détecter les capteurs.</string>
+ <string name="heat_warning_limit">Seuil d’alerte (°C)</string>
+ <string name="heat_critical_limit">Seuil critique (°C)</string>
+ <string name="heat_remove">Désactiver les alertes de ce capteur</string>
+ <string name="heat_invalid">Saisissez des limites valides de −40 à 150 °C ; le seuil critique doit dépasser le seuil d’alerte.</string>
+ <string name="heat_warn">Température élevée</string>
+ <string name="heat_critical">Température critique</string>
+ <string name="heat_unknown">Mesure du capteur précédemment chaud indisponible</string>
+ <string name="heat_channel">Alertes de température</string>
+ <string name="heat_advice">Vérifiez la ventilation et suivez les consignes du fabricant du projecteur.</string>
+ <string name="heat_set">Enregistrer</string>
+ <string name="monitoring_switch">Surveillance</string>
+ <string name="position_cancel">Annuler</string>
+</resources>

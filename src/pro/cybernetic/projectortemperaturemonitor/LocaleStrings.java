@@ -149,6 +149,7 @@ final class LocaleStrings {
  }
  static String translate(String language,String en){
   if("zh".equals(language))return ChineseStrings.translate(en);
+  if(ExtendedStrings.supports(language))return ExtendedStrings.translate(language,en);
   int i="es".equals(language)?0:"ar".equals(language)?1:"pt".equals(language)?2:-1;
   String[] value=VALUES.get(en);return i<0||value==null?en:value[i];
  }

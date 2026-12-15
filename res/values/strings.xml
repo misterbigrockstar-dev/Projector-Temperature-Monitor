@@ -14,4 +14,6 @@
  <string name="heat_channel">Temperature alerts</string>
  <string name="heat_advice">Check ventilation and follow the projector manufacturer\'s instructions.</string>
  <string name="heat_set">Save</string>
+ <string name="monitoring_switch">Monitoring</string>
+ <string name="position_cancel">Cancel</string>
 </resources>

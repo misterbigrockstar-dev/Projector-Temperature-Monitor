@@ -1,0 +1,19 @@
+<resources>
+ <string name="app_name">Проектор температурасының мониторингі</string>
+ <string name="update_available">Жаңа нұсқа қолжетімді</string>
+ <string name="heat_settings">Қызып кету туралы ескертулер</string>
+ <string name="heat_intro">Әр датчиктің шегін өндіруші деректеріне сай орнатыңыз. Әдепкі қауіпсіз температура белгіленбеген. PTM қызып кетуді болдырмайды деп кепілдік бермейді.</string>
+ <string name="heat_no_sensors">Датчиктерді анықтау үшін мониторингті бастаңыз.</string>
+ <string name="heat_warning_limit">Ескерту шегі (°C)</string>
+ <string name="heat_critical_limit">Сыни шек (°C)</string>
+ <string name="heat_remove">Датчик ескертуін өшіру</string>
+ <string name="heat_invalid">−40 пен 150 °C аралығындағы шектерді енгізіңіз: сыни шек ескерту шегінен жоғары болуы керек.</string>
+ <string name="heat_warn">Жоғары температура</string>
+ <string name="heat_critical">Сыни температура</string>
+ <string name="heat_unknown">Бұрын қызған датчик деректері жоқ</string>
+ <string name="heat_channel">Температура ескертулері</string>
+ <string name="heat_advice">Желдетуді тексеріп, проектор өндірушісінің нұсқауларын орындаңыз.</string>
+ <string name="heat_set">Сақтау</string>
+ <string name="monitoring_switch">Бақылау</string>
+ <string name="position_cancel">Бас тарту</string>
+</resources>

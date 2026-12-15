@@ -1,0 +1,19 @@
+<resources>
+ <string name="app_name">プロジェクター温度監視</string>
+ <string name="update_available">新しいバージョンがあります</string>
+ <string name="heat_settings">過熱警告</string>
+ <string name="heat_intro">メーカーの仕様に従い、センサーごとにしきい値を設定してください。安全温度の初期値はありません。PTM は過熱を防止できません。</string>
+ <string name="heat_no_sensors">センサーを検出するには監視を開始してください。</string>
+ <string name="heat_warning_limit">警告しきい値 (°C)</string>
+ <string name="heat_critical_limit">危険しきい値 (°C)</string>
+ <string name="heat_remove">このセンサーの警告を無効にする</string>
+ <string name="heat_invalid">−40～150 °C の範囲で設定してください。危険しきい値は警告しきい値より高くしてください。</string>
+ <string name="heat_warn">高温</string>
+ <string name="heat_critical">危険な温度</string>
+ <string name="heat_unknown">高温だったセンサーの測定値が利用できません</string>
+ <string name="heat_channel">温度警告</string>
+ <string name="heat_advice">通気を確認し、プロジェクターのメーカーの指示に従ってください。</string>
+ <string name="heat_set">保存</string>
+ <string name="monitoring_switch">モニタリング</string>
+ <string name="position_cancel">キャンセル</string>
+</resources>

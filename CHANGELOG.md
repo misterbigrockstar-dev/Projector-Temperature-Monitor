@@ -1,6 +1,13 @@
 # Version history / История версий
 
-Public update feed: **0.3.5-alpha**. Public signed test APK: **0.3.6-alpha**. Source candidate: **0.3.9-alpha (code 23)**.
+## 0.3.11-alpha — public manual-test candidate (25)
+
+- Adaptive monitoring; one TV-friendly switch; local history up to seven days, selectable chart ranges; 13 languages; nine-position D-pad grid with immediate selection.
+- Menu confirmed by the JMGO X3 / Screeneo S6 tester. Public APK certificate matches 0.3.5-alpha; unsigned APK contents match the tested local build. Public in-app upgrade remains pending.
+- Build source: 520514c5545a09037b8d9434bde1a59b0ae7cc0b.
+
+
+Public update feed: **0.3.5-alpha**. Public signed test APK: **0.3.11-alpha**. Source candidate: **0.3.11-alpha (code 25)**.
 
 ## 0.3.9-alpha — 15 декабря 2026 года (тестовый исходный код)
 

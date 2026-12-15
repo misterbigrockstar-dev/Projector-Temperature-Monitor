@@ -14,4 +14,6 @@
  <string name="heat_channel">تنبيهات درجة الحرارة</string>
  <string name="heat_advice">تحقق من التهوية واتبع تعليمات الشركة المصنّعة لجهاز العرض.</string>
  <string name="heat_set">حفظ</string>
+ <string name="monitoring_switch">المراقبة</string>
+ <string name="position_cancel">إلغاء</string>
 </resources>

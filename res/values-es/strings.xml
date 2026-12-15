@@ -14,4 +14,6 @@
  <string name="heat_channel">Alertas de temperatura</string>
  <string name="heat_advice">Compruebe la ventilación y siga las instrucciones del fabricante.</string>
  <string name="heat_set">Guardar</string>
+ <string name="monitoring_switch">Monitorización</string>
+ <string name="position_cancel">Cancelar</string>
 </resources>
