@@ -10,7 +10,7 @@ public class MainActivity extends Activity {
  private final Handler ui=new Handler(Looper.getMainLooper());
  private TextView values,status,heatStatus;
  private final Runnable tick=new Runnable(){public void run(){values.setText(PanelText.display(MonitorService.reading,Prefs.languageCode())+(MonitorService.thermal.isEmpty()?"":"\n"+MonitorService.thermal));status.setText(PanelText.display(MonitorService.status,Prefs.languageCode())+Prefs.tr(" | Overlay: "," | Поверх окон: ")+Prefs.yes(Settings.canDrawOverlays(MainActivity.this))+Prefs.tr(" | Usage: "," | Статистика: ")+Prefs.yes(Foreground.allowed(MainActivity.this))+Prefs.tr(" | Widgets: "," | Виджеты: ")+TemperatureWidget.count(MainActivity.this));HeatWarnings.Display heat=HeatWarnings.display(MainActivity.this,MonitorService.heatAlerts);heatStatus.setText(heat.text);heatStatus.setTextColor(heat.color);heatStatus.setVisibility(heat.text.isEmpty()?View.GONE:View.VISIBLE);ui.postDelayed(this,2000);}};
- private void button(LinearLayout l,String text,Runnable action){Button b=new Button(this);b.setText(text);b.setAllCaps(false);b.setOnClickListener(v->action.run());l.addView(b);}
+ private Button button(LinearLayout l,String text,Runnable action){Button b=new Button(this);b.setText(text);b.setAllCaps(false);b.setOnClickListener(v->action.run());l.addView(b);return b;}
  private void chooseIcon(){
   LinearLayout list=new LinearLayout(this);list.setOrientation(1);list.setPadding(20,8,20,8);
   RadioGroup options=new RadioGroup(this);options.setOrientation(1);
@@ -123,7 +123,7 @@ public class MainActivity extends Activity {
   automatic.setOnCheckedChangeListener((v,on)->p.edit().putBoolean("auto",on).apply());list.addView(automatic);
   TextView current=new TextView(this);current.setText(versionLabel());current.setTextSize(18);list.addView(current);
   TextView info=new TextView(this);info.setText(history+"\n"+p.getString("status",""));list.addView(info);
-  button(list,Prefs.tr("Check now","Проверить сейчас"),()->{
+  Button checkNow=button(list,Prefs.tr("Check now","Проверить сейчас"),()->{
    info.setText(Prefs.tr("Checking...","Проверка…"));
    new Thread(()->{
     try{Updater.Info next=Updater.check(getApplicationContext(),true);
@@ -138,7 +138,10 @@ public class MainActivity extends Activity {
    },"ptm-check").start();
   });
   AlertDialog dialog=new AlertDialog.Builder(this).setTitle(Prefs.tr("PTM updates","Обновления PTM")).setView(list).setPositiveButton(android.R.string.ok,null).create();
+  checkNow.setFocusable(true);
+  dialog.setOnShowListener(v->checkNow.requestFocus());
   dialog.setOnDismissListener(v->updateBusy=false);dialog.show();
+  checkNow.requestFocus();
  }
  private void downloadUpdate(Updater.Info next){
   if(android.os.Build.VERSION.SDK_INT>=26&&!getPackageManager().canRequestPackageInstalls()){

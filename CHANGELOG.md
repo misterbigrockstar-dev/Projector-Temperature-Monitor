@@ -1,5 +1,11 @@
 # Version history / История версий
 
+## 0.3.12-alpha — signed public alpha (26)
+
+- Focus Check now when opening the update dialog; pressing OK on a TV remote starts a manual check. Daily-check setting unchanged.
+- Existing public signing certificate, Android 6.0+, 13 languages. Build and automated tests passed on Linux CI; device update and focus acceptance pending.
+- Source: 4a952468750ba1d987c28deaafe1e6f635237870.
+
 ## 0.3.11-alpha — public manual-test candidate (25)
 
 - Adaptive monitoring; one TV-friendly switch; local history up to seven days, selectable chart ranges; 13 languages; nine-position D-pad grid with immediate selection.
@@ -7,7 +13,7 @@
 - Build source: 520514c5545a09037b8d9434bde1a59b0ae7cc0b.
 
 
-Public update feed: **0.3.5-alpha**. Public signed test APK: **0.3.11-alpha**. Source candidate: **0.3.11-alpha (code 25)**.
+Public update feed: **0.3.12-alpha**. Public signed test APK: **0.3.12-alpha**. Source: **0.3.12-alpha (code 26)**.
 
 ## 0.3.9-alpha — 15 декабря 2026 года (тестовый исходный код)
 

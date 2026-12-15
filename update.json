@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "versionCode": 19,
-  "version": "0.3.5-alpha",
-  "sha256": "54961a9f13a5542a0eac273e5c1c46b10f191370a12e0f1db967f8a7adacba83",
-  "notes_ru": "Номер установленной версии автоматически отображается на главном экране и в разделе обновлений. Исправлено отображение старого номера версии.",
-  "notes_en": "Display the actual installed package version on the main screen and in the update dialog; fix stale version label."
+  "versionCode": 26,
+  "version": "0.3.12-alpha",
+  "sha256": "2c407345780b75b659d4517c764c493faa80832f2366b7dcee6d13aadd2a0e22",
+  "notes_ru": "При открытии окна обновлений фокус устанавливается на «Проверить сейчас». OK на пульте запускает проверку. Также доступны адаптивный мониторинг, история температур за 7 дней, 9 позиций виджета и 13 языков.",
+  "notes_en": "The update dialog focuses Check now by default; pressing OK on a TV remote runs a check. Also includes adaptive monitoring, seven-day temperature history, nine widget positions and 13 languages."
 }
