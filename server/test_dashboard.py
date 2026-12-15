@@ -42,6 +42,13 @@ class DashboardTests(unittest.TestCase):
         self.assertEqual(data["compatibility_reports"],2)
         self.assertEqual(data["duplicate_reports"],1)
         self.assertIn("Совпадающие отчёты",render(data))
+    def test_language_requests(self):
+        for lang in ("nl","nl","ko"):
+            r=report();r["missing_language"]=lang;store(self.db,r,self.now)
+        data=analyze(self.db,now=self.now)
+        self.assertEqual(data["missing_languages"],[("nl",2),("ko",1)])
+        self.assertEqual(data["with_errors"],1)
+        self.assertIn("Запрошенные языки",render(data))
     def test_filters(self):
         self.assertEqual(analyze(self.db,days=1,now=self.now)["reports"],1)
         self.assertEqual(analyze(self.db,model="TEST TV",now=self.now)["reports"],1)

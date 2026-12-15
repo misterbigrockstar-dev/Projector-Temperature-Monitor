@@ -70,7 +70,7 @@ public class MonitorService extends Service {
   int margin=(int)(WidgetStyle.margin(this)*getResources().getDisplayMetrics().density+.5f);
   if(panel!=null&&(panelPosition!=position||panelMargin!=margin))hide();
   if(panel==null){
-   panel=LayoutInflater.from(this).inflate(R.layout.temperature_widget,null);
+   panel=LayoutInflater.from(Prefs.localized(this)).inflate(R.layout.temperature_widget,null);
    int type=Build.VERSION.SDK_INT>=26?WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY:WindowManager.LayoutParams.TYPE_PHONE;
    WindowManager.LayoutParams lp=new WindowManager.LayoutParams(-2,-2,type,WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE|WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE|WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,android.graphics.PixelFormat.TRANSLUCENT);
    int[] vertical={Gravity.TOP,Gravity.CENTER_VERTICAL,Gravity.BOTTOM};int[] horizontal={Gravity.LEFT,Gravity.CENTER_HORIZONTAL,Gravity.RIGHT};

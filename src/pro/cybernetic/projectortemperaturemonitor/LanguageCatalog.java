@@ -7,6 +7,24 @@ final class LanguageCatalog {
  static String[] names(String system){String[] labels=NAMES.clone();labels[0]=system;return labels;}
  static boolean supports(String code){return !"system".equals(code)&&Arrays.asList(CODES).contains(code);}
  static String effective(String code){return "zh".equals(code)||supports(code)?code:"en";}
+ // One system language; regional variants share a translation except Chinese script.
+ static String missing(Locale system){
+  if(system==null)return "";
+  String lang=system.getLanguage().toLowerCase(Locale.ROOT);
+  if("zh".equals(lang)){
+   String script=system.getScript(),country=system.getCountry();
+   if("Hant".equals(script)||(!"Hans".equals(script)&&Arrays.asList("TW","HK","MO").contains(country)))return "zh-Hant";
+   return "";
+  }
+  if(supports(lang))return "";
+  return lang.matches("[a-z]{2,3}")&&!lang.equals("und")?lang:"";
+ }
+ static Locale automatic(Locale system){
+  if(system==null||!missing(system).isEmpty())return Locale.ENGLISH;
+  String lang=system.getLanguage();
+  if("zh".equals(lang))return Locale.SIMPLIFIED_CHINESE;
+  return supports(lang)?system:Locale.ENGLISH;
+ }
  static Locale explicit(String code){
   if("zh-CN".equals(code))return Locale.SIMPLIFIED_CHINESE;
   if("pt".equals(code))return new Locale("pt","PT");

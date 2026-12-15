@@ -29,6 +29,15 @@ class ReceiverTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate(r)
 
+    def test_missing_language(self):
+        for lang in ("nl", "ko", "vi", "zh-Hant", "fil"):
+            r = report(); r["missing_language"] = lang
+            self.assertEqual(validate(r)["missing_language"], lang)
+        for lang in ("nl-NL", "en", "und", "", "private message", "<script>", None):
+            r = report(); r["missing_language"] = lang
+            with self.assertRaises(ValueError): validate(r)
+        self.assertEqual(validate(report()), report())
+
     def test_invalid_counter(self):
         r = report()
         r["errors"]["panel"]["count"] = -1

@@ -1,5 +1,11 @@
 # Version history / История версий
 
+## 0.4.2-alpha — signed public alpha (29)
+
+- Automatically follow Android system language, fall back to English, remove manual language selection.
+- Optional missing-language diagnostics with consent, local deduplication and private server aggregation; backward-compatible receiver.
+- Source: eea741954ec6531b57c3f78e9424a85c9308310a. 55 additional language assertions and 13 server tests passed. Hardware acceptance of the new language reporting route is pending. User confirmed the previous in-app update 0.4.0 -> 0.4.1 on JMGO X3.
+
 ## 0.4.1-alpha — signed public alpha (28)
 
 - Reset stale update status after installation, preserve one-minute history spacing across service restarts, throttle automatic retry requests and bound metadata transfer time.

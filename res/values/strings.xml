@@ -18,4 +18,5 @@
  <string name="position_cancel">Cancel</string>
     <string name="monitoring_active">Monitoring active</string>
     <string name="diagnostic_delivery">Diagnostic delivery</string>
+    <string name="missing_language_privacy">If the system language is not supported, PTM uses English. With your consent, only the missing language code is added to the diagnostic report to help plan translations.</string>
 </resources>

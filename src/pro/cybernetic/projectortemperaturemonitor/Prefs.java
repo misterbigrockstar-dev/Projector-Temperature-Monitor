@@ -3,13 +3,14 @@ import android.content.*;
 final class Prefs {
  static SharedPreferences get(Context c){return c.getSharedPreferences("ptm",Context.MODE_PRIVATE);}
  static final int DESKTOP=0,ALL=1,APP=2,HIDDEN=3;
- private static volatile String language="system";
- static void init(Context c){language=get(c).getString("language","system");}
- static void language(Context c,String lang){get(c).edit().putString("language",lang).apply();language=lang;}
- static java.util.Locale locale(){
-  java.util.Locale explicit=LanguageCatalog.explicit(language);
-  return explicit!=null?explicit:android.content.res.Resources.getSystem().getConfiguration().locale;
+ static void init(Context c){if(get(c).contains("language"))get(c).edit().remove("language").apply();}
+ static java.util.Locale systemLocale(){
+  android.content.res.Configuration config=android.content.res.Resources.getSystem().getConfiguration();
+  if(android.os.Build.VERSION.SDK_INT>=24&&!config.getLocales().isEmpty())return config.getLocales().get(0);
+  return config.locale;
  }
+ static java.util.Locale locale(){return LanguageCatalog.automatic(systemLocale());}
+ static String missingLanguage(){return LanguageCatalog.missing(systemLocale());}
  static String languageCode(){return LanguageCatalog.effective(locale().getLanguage());}
  static boolean zh(){return "zh".equals(languageCode());}
  static boolean ar(){return "ar".equals(languageCode());}

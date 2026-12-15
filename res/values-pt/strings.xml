@@ -18,4 +18,5 @@
  <string name="position_cancel">Cancelar</string>
     <string name="monitoring_active">Monitorização ativa</string>
     <string name="diagnostic_delivery">Envio de diagnóstico</string>
+    <string name="missing_language_privacy">Se o idioma do sistema não for suportado, o PTM usa inglês. Com o seu consentimento, apenas o código do idioma em falta é acrescentado ao relatório de diagnóstico para planear traduções.</string>
 </resources>

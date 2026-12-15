@@ -7,3 +7,5 @@ At first launch, the app requests optional consent to send diagnostic reports to
 Temperature history is stored locally in the app-private SQLite database. It can be disabled, cleared or explicitly exported by the user. It is not uploaded; history is pruned to the preceding seven days on recording. Optional DUMP access is used only for the fixed, read-only thermalservice query; raw dumps are not stored or uploaded. This broad development permission is not granted automatically.
 
 The app checks GitHub update metadata over HTTPS at startup and once per day during monitoring unless automatic checks are disabled. APK updates require signature and hash verification and user-confirmed Android installation. PTM does not control cooling hardware or modify firmware. GitHub issues are public: do not post personal data.
+
+Unsupported system languages: PTM uses English. After explicit consent to the updated diagnostics disclosure, an optional missing-language code (without region) is sent with the diagnostic report. Reports are deduplicated locally per successfully delivered code; no device identifier is added. Declining does not affect the automatic interface language.

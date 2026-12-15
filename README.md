@@ -17,9 +17,9 @@ PTM помогает контролировать нагрев проектор�
 
 ## 0.3.11-alpha / Manual test candidate
 
-Signed with the existing public release certificate. [APK](downloads/PTM-0.3.11-alpha.apk?raw=true) ([SHA-256](downloads/PTM-0.3.11-alpha.apk.sha256)). Android 6.0+ (API 23). Tested on JMGO X3 / Philips Screeneo S6 with an isolated test signature; all unsigned APK entries match this candidate. 13 interface languages, nine-position D-pad grid, adaptive monitoring, seven-day local temperature history. End-to-end public in-app upgrade acceptance is pending. The 0.4.1-alpha update feed is current; the legacy in-app update route still requires end-to-end acceptance.
+Signed with the existing public release certificate. [APK](downloads/PTM-0.3.11-alpha.apk?raw=true) ([SHA-256](downloads/PTM-0.3.11-alpha.apk.sha256)). Android 6.0+ (API 23). Tested on JMGO X3 / Philips Screeneo S6 with an isolated test signature; all unsigned APK entries match this candidate. 13 interface languages, nine-position D-pad grid, adaptive monitoring, seven-day local temperature history. End-to-end public in-app upgrade acceptance is pending. The 0.4.2-alpha update feed is current. The user confirmed the in-app upgrade from 0.4.0-alpha to 0.4.1-alpha on JMGO X3.
 
-Тестовая версия для ручной установки. Проверены меню расположения виджета и работа мониторинга на JMGO X3. Полный цикл обновления публичного APK ещё не проверен. В канале обновлений доступна версия 0.4.1-alpha.
+Тестовая версия для ручной установки. Проверены меню расположения виджета и работа мониторинга на JMGO X3. Пользователь подтвердил встроенное обновление 0.4.0-alpha → 0.4.1-alpha на JMGO X3. В канале обновлений доступна версия 0.4.2-alpha.
 
 ## Совместимость
 
@@ -29,7 +29,7 @@ Android 6.0 и новее (API 23+). Первые испытания прово�
 
 ## Установка
 
-Версия в канале автоматического обновления: **0.4.1-alpha**. [Скачать подписанный APK](downloads/PTM-0.4.1-alpha.apk?raw=true) ([SHA-256](downloads/PTM-0.4.1-alpha.apk.sha256)). [Версия 0.3.12-alpha](downloads/PTM-0.3.12-alpha.apk?raw=true). [Версия 0.3.11-alpha](downloads/PTM-0.3.11-alpha.apk?raw=true). [Предыдущая версия 0.3.4-alpha](downloads/PTM-0.3.4-alpha.apk?raw=true). Установите APK, разрешите показ поверх других приложений и доступ к статистике использования, если необходима панель на рабочем столе. Root не обязателен.
+Версия в канале автоматического обновления: **0.4.2-alpha**. [Скачать подписанный APK](downloads/PTM-0.4.2-alpha.apk?raw=true) ([SHA-256](downloads/PTM-0.4.2-alpha.apk.sha256)). [Версия 0.3.12-alpha](downloads/PTM-0.3.12-alpha.apk?raw=true). [Версия 0.3.11-alpha](downloads/PTM-0.3.11-alpha.apk?raw=true). [Предыдущая версия 0.3.4-alpha](downloads/PTM-0.3.4-alpha.apk?raw=true). Установите APK, разрешите показ поверх других приложений и доступ к статистике использования, если необходима панель на рабочем столе. Root не обязателен.
 
 ## Обратная связь
 
@@ -110,3 +110,9 @@ A pulsing rounded green badge with red "New version" marks a newer available ver
 0.3.7: sensor provenance and fault fingerprint validation. 0.3.8: expanded hwmon driver support, correct zero/negative temperatures and enable/fault filtering; signed local build tested on Android 6. 0.3.9: adaptive retries, measurement freshness, cached hwmon topology, per-channel JMGO statuses, Simplified Chinese, Spanish, Modern Standard Arabic with RTL support and European Portuguese. 727 application assertions passed; unsigned build only. Experimental dual-signature update metadata is not enabled. Public auto-update remains 0.3.5-alpha.
 
 [CHANGELOG.md](CHANGELOG.md)
+
+### Automatic language / Автоматический язык
+
+PTM follows the Android system language, with English as fallback. Missing language codes may be submitted with optional diagnostic consent; see PRIVACY.md.
+
+PTM автоматически использует язык Android, при отсутствии перевода — английский. Код отсутствующего языка передаётся только с согласия на соответствующую диагностику.

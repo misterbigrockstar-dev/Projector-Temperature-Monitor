@@ -10,7 +10,7 @@ RETENTION = 30 * 86400
 MAX_REPORTS = 10000
 
 def validate(r):
-    if not isinstance(r, dict) or set(r) != KEYS:
+    if not isinstance(r, dict) or set(r) not in (KEYS, KEYS | {"missing_language"}):
         raise ValueError("fields")
     if type(r["schema"]) is not int or r["schema"] != 1:
         raise ValueError("schema")
@@ -34,6 +34,10 @@ def validate(r):
             raise ValueError("count")
         if not isinstance(e["type"], str) or not re.fullmatch(r"[A-Za-z0-9_.$]{0,160}", e["type"]):
             raise ValueError("exception class")
+    if "missing_language" in r:
+        lang = r["missing_language"]
+        if not isinstance(lang, str) or not re.fullmatch(r"(?:[a-z]{2,3}|zh-Hant)", lang) or lang in {"und", "ru", "en", "zh", "es", "ar", "pt", "uk", "be", "kk", "tt", "de", "fr", "ja"}:
+            raise ValueError("language")
     return r
 
 def initialize(db):
