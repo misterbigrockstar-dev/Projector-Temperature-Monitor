@@ -11,6 +11,12 @@ import java.util.*;
 import javax.net.ssl.HttpsURLConnection;
 final class Updater {
  static final String BASE="https://raw.githubusercontent.com/misterbigrockstar-dev/Projector-Temperature-Monitor/main/";
+ private static volatile int localCode;
+ static boolean updateAvailable(Context c){
+  int code=localCode;
+  if(code<=0)try{localCode=code=c.getPackageManager().getPackageInfo(c.getPackageName(),0).versionCode;}catch(PackageManager.NameNotFoundException e){return false;}
+  return UpdateIndicator.available(code,prefs(c).getInt("available_code",0));
+ }
  static SharedPreferences prefs(Context c){return c.getSharedPreferences("ptm_update",Context.MODE_PRIVATE);}
  static PackageInfo installed(Context c)throws Exception{return c.getPackageManager().getPackageInfo(c.getPackageName(),PackageManager.GET_SIGNATURES);}
  static class Info{
@@ -39,10 +45,18 @@ final class Updater {
  }
  static synchronized Info check(Context c,boolean manual)throws Exception{
   SharedPreferences p=prefs(c);long now=System.currentTimeMillis(),last=p.getLong("last_check",0);
-  if(!manual&&(!p.getBoolean("auto",true)||(now>=last&&now-last<86400000L)))return null;
+  if(!manual&&(!p.getBoolean("auto",true)||(p.contains("available_code")&&now>=last&&now-last<86400000L)))return null;
   try{
-   Info i=fetch();boolean newer=i.code>installed(c).versionCode;
-   p.edit().putLong("last_check",now).putString("status",newer?i.version:"OK").putString("available",newer?i.version:"").apply();
+   int previousAvailable=p.getInt("available_code",0);
+   Info i=fetch();localCode=installed(c).versionCode;boolean newer=UpdateIndicator.available(localCode,i.code);
+   p.edit().putLong("last_check",now).putString("status",newer?i.version:"OK").putString("available",newer?i.version:"").putInt("available_code",newer?i.code:0).apply();
+   if(previousAvailable!=(newer?i.code:0)){
+    Context app=c.getApplicationContext();
+    new Handler(Looper.getMainLooper()).post(()->{
+     try{TemperatureWidget.refresh(app,Prefs.get(app).getBoolean("enabled",false)?MonitorService.reading:"Monitoring stopped. Open PTM.");}
+     catch(RuntimeException ignored){}
+    });
+   }
    if(newer){if(p.getInt("notified",0)!=i.code){notifyUpdate(c,Prefs.tr("PTM: new version ","PTM: новая версия ")+i.version,i.notes,24);p.edit().putInt("notified",i.code).apply();}return i;}
    ((NotificationManager)c.getSystemService(Context.NOTIFICATION_SERVICE)).cancel(24);return null;
   }catch(Exception e){p.edit().putString("status",e.getClass().getSimpleName()).apply();throw e;}
@@ -81,12 +95,17 @@ final class Updater {
  static void observeInstalled(Context c){
   try{
    SharedPreferences p=prefs(c);PackageInfo info=installed(c);
+   localCode=info.versionCode;
    int previous=p.getInt("installed_code",0);
    if(previous>0&&info.versionCode>previous){
     String notes=p.getInt("pending_code",0)==info.versionCode?p.getString("pending_notes",""):"";
     String log=p.getString("installed_version","")+" -> "+info.versionName+"\n"+new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm",Locale.US).format(new Date())+"\n"+notes;
-    p.edit().putString("last_update",log).remove("pending_code").remove("available").commit();
+    p.edit().putString("last_update",log).remove("pending_code").commit();
     apkFile(c).delete();notifyUpdate(c,Prefs.tr("PTM: update installed","PTM: обновление установлено"),log,25);
+   }
+   if(p.contains("available_code")&&!UpdateIndicator.available(info.versionCode,p.getInt("available_code",0))){
+    p.edit().putInt("available_code",0).remove("available").apply();
+    ((NotificationManager)c.getSystemService(Context.NOTIFICATION_SERVICE)).cancel(24);
    }
    p.edit().putInt("installed_code",info.versionCode).putString("installed_version",info.versionName).apply();
   }catch(Exception ignored){}

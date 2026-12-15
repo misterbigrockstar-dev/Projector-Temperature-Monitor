@@ -8,7 +8,7 @@ test -f "$JAR"; test -x "$TOOLS/aapt2"
 rm -rf build/classes build/tests build/dex build/generated
 mkdir -p build/classes build/tests build/dex .local
 chmod 700 .local
-javac --release 8 -d build/tests src/pro/cybernetic/projectortemperaturemonitor/{ProjectorProfile,JmgoX3,GenericThermal,SensorSnapshot,ThermalDumpParser,Hwmon,SensorSources,FaultFingerprint,RetryBackoff,SensorAvailability,ChineseStrings,PanelText,LocaleStrings}.java test/pro/cybernetic/projectortemperaturemonitor/{ParserTest,RetryBackoffTest,SnapshotFreshnessTest,HwmonTopologyTest,SensorAvailabilityTest,ChineseStringsTest,LocaleStringsTest}.java
+javac --release 8 -d build/tests src/pro/cybernetic/projectortemperaturemonitor/{ProjectorProfile,JmgoX3,GenericThermal,SensorSnapshot,ThermalDumpParser,Hwmon,SensorSources,FaultFingerprint,RetryBackoff,SensorAvailability,ChineseStrings,PanelText,LocaleStrings,UpdateIndicator,HeatAlarm}.java test/pro/cybernetic/projectortemperaturemonitor/{ParserTest,RetryBackoffTest,SnapshotFreshnessTest,HwmonTopologyTest,SensorAvailabilityTest,ChineseStringsTest,LocaleStringsTest,UpdateIndicatorTest,HeatAlarmTest}.java
 java -cp build/tests pro.cybernetic.projectortemperaturemonitor.ParserTest
 java -cp build/tests pro.cybernetic.projectortemperaturemonitor.RetryBackoffTest
 java -cp build/tests pro.cybernetic.projectortemperaturemonitor.SnapshotFreshnessTest
@@ -16,6 +16,8 @@ java -cp build/tests pro.cybernetic.projectortemperaturemonitor.HwmonTopologyTes
 java -cp build/tests pro.cybernetic.projectortemperaturemonitor.SensorAvailabilityTest
 java -cp build/tests pro.cybernetic.projectortemperaturemonitor.ChineseStringsTest
 java -cp build/tests pro.cybernetic.projectortemperaturemonitor.LocaleStringsTest
+java -cp build/tests pro.cybernetic.projectortemperaturemonitor.UpdateIndicatorTest
+java -cp build/tests pro.cybernetic.projectortemperaturemonitor.HeatAlarmTest
 "$TOOLS/aapt2" compile --dir res -o build/resources.zip
 MANIFEST=AndroidManifest.xml
 APK=PTM-0.3.9-alpha.apk

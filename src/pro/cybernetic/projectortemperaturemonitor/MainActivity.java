@@ -8,8 +8,8 @@ import android.widget.*;
 import android.view.*;
 public class MainActivity extends Activity {
  private final Handler ui=new Handler(Looper.getMainLooper());
- private TextView values,status;
- private final Runnable tick=new Runnable(){public void run(){values.setText(PanelText.display(MonitorService.reading,Prefs.languageCode())+(MonitorService.thermal.isEmpty()?"":"\n"+MonitorService.thermal));status.setText(PanelText.display(MonitorService.status,Prefs.languageCode())+Prefs.tr(" | Overlay: "," | Поверх окон: ")+Prefs.yes(Settings.canDrawOverlays(MainActivity.this))+Prefs.tr(" | Usage: "," | Статистика: ")+Prefs.yes(Foreground.allowed(MainActivity.this))+Prefs.tr(" | Widgets: "," | Виджеты: ")+TemperatureWidget.count(MainActivity.this));ui.postDelayed(this,1000);}};
+ private TextView values,status,heatStatus;
+ private final Runnable tick=new Runnable(){public void run(){values.setText(PanelText.display(MonitorService.reading,Prefs.languageCode())+(MonitorService.thermal.isEmpty()?"":"\n"+MonitorService.thermal));status.setText(PanelText.display(MonitorService.status,Prefs.languageCode())+Prefs.tr(" | Overlay: "," | Поверх окон: ")+Prefs.yes(Settings.canDrawOverlays(MainActivity.this))+Prefs.tr(" | Usage: "," | Статистика: ")+Prefs.yes(Foreground.allowed(MainActivity.this))+Prefs.tr(" | Widgets: "," | Виджеты: ")+TemperatureWidget.count(MainActivity.this));HeatWarnings.Display heat=HeatWarnings.display(MainActivity.this,MonitorService.heatAlerts);heatStatus.setText(heat.text);heatStatus.setTextColor(heat.color);heatStatus.setVisibility(heat.text.isEmpty()?View.GONE:View.VISIBLE);ui.postDelayed(this,1000);}};
  private void button(LinearLayout l,String text,Runnable action){Button b=new Button(this);b.setText(text);b.setAllCaps(false);b.setOnClickListener(v->action.run());l.addView(b);}
  private void chooseIcon(){
   LinearLayout list=new LinearLayout(this);list.setOrientation(1);list.setPadding(20,8,20,8);
@@ -170,6 +170,7 @@ public class MainActivity extends Activity {
   TextView profile=new TextView(this);profile.setText(Prefs.tr("Profile: ","Профиль: ")+PanelText.display(DeviceProfile.current().name(),Prefs.languageCode()));profile.setTextSize(16);l.addView(profile);
   values=new TextView(this);values.setTextSize(24);values.setPadding(0,20,0,20);l.addView(values);
   status=new TextView(this);status.setTextSize(14);l.addView(status);
+  heatStatus=new TextView(this);heatStatus.setTextSize(18);heatStatus.setVisibility(View.GONE);l.addView(heatStatus);
   button(l,Prefs.tr("Start monitoring","Запустить мониторинг"),()->start());
   button(l,Prefs.tr("Stop monitoring","Остановить мониторинг"),()->{Prefs.get(this).edit().putBoolean("enabled",false).apply();stopService(new Intent(this,MonitorService.class));});
   button(l,Prefs.tr("Appearance / Icon theme","Оформление / Тема иконки"),()->chooseIcon());
@@ -178,6 +179,7 @@ public class MainActivity extends Activity {
   button(l,Prefs.tr("Temperature history","История температур"),()->HistoryPanel.show(this));
   button(l,Prefs.tr("Export temperature CSV","Экспорт температур CSV"),()->exportHistory());
   button(l,Prefs.tr("Detected sensors","Обнаруженные датчики"),()->new AlertDialog.Builder(this).setTitle(Prefs.tr("Sensors","Датчики")).setMessage(sensorDetails(MonitorService.snapshot)).setPositiveButton(android.R.string.ok,null).show());
+  button(l,getString(R.string.heat_settings),()->HeatWarnings.settings(this,MonitorService.snapshot));
   button(l,Prefs.tr("PTM updates","Обновления PTM"),()->updates());
   button(l,Prefs.tr("Language","Язык"),()->chooseLanguage());
   button(l,Prefs.tr("Privacy","Конфиденциальность"),()->privacy(false));

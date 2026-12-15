@@ -1,1 +1,17 @@
-<resources><string name="app_name">Projector Temperature Monitor</string></resources>
+<resources>
+ <string name="app_name">Projector Temperature Monitor</string>
+ <string name="update_available">New version available</string>
+ <string name="heat_settings">Overheat warnings</string>
+ <string name="heat_intro">Set limits for each sensor using manufacturer specifications. No default safe temperature is assumed. PTM cannot prevent overheating.</string>
+ <string name="heat_no_sensors">Start monitoring to detect sensors.</string>
+ <string name="heat_warning_limit">Warning threshold (°C)</string>
+ <string name="heat_critical_limit">Critical threshold (°C)</string>
+ <string name="heat_remove">Disable this sensor warning</string>
+ <string name="heat_invalid">Enter valid limits from -40 to 150 °C; critical must exceed warning.</string>
+ <string name="heat_warn">High temperature</string>
+ <string name="heat_critical">Critical temperature</string>
+ <string name="heat_unknown">Hot sensor reading unavailable</string>
+ <string name="heat_channel">Temperature alerts</string>
+ <string name="heat_advice">Check ventilation and follow the projector manufacturer\'s instructions.</string>
+ <string name="heat_set">Save</string>
+</resources>

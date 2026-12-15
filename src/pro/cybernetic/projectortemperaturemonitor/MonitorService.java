@@ -18,6 +18,8 @@ public class MonitorService extends Service {
  private final ScheduledExecutorService uploadWorker=Executors.newSingleThreadScheduledExecutor();
  private final Foreground foreground=new Foreground();
  private final Telemetry telemetry=new Telemetry();
+ private final HeatWarnings heatWarnings=new HeatWarnings();
+ static volatile java.util.List<HeatAlarm.Reading> heatAlerts=java.util.Collections.emptyList();
  private WindowManager wm;
  private View panel;
  private int panelPosition=-1,panelMargin=-1;
@@ -29,7 +31,7 @@ public class MonitorService extends Service {
   if(Intent.ACTION_DREAMING_STOPPED.equals(a))dreaming=false;
   foreground.clear();hide();
  }};
- private final Runnable tick=new Runnable(){public void run(){try{updatePanel();}catch(RuntimeException e){hide();if(!"Panel error".equals(status))Diagnostics.record(MonitorService.this,"panel",e);status="Panel error";}ui.postDelayed(this,1000);}};
+ private final Runnable tick=new Runnable(){public void run(){try{heatAlerts=heatWarnings.tick(MonitorService.this,snapshot,SystemClock.elapsedRealtime());if(heatWarnings.changed)TemperatureWidget.refresh(MonitorService.this,reading);updatePanel();}catch(RuntimeException e){hide();if(!"Panel error".equals(status))Diagnostics.record(MonitorService.this,"panel",e);status="Panel error";}ui.postDelayed(this,1000);}};
  @Override public void onCreate(){
   super.onCreate();wm=(WindowManager)getSystemService(WINDOW_SERVICE);
   IntentFilter f=new IntentFilter();f.addAction(Intent.ACTION_SCREEN_OFF);f.addAction(Intent.ACTION_SCREEN_ON);f.addAction(Intent.ACTION_DREAMING_STARTED);f.addAction(Intent.ACTION_DREAMING_STOPPED);registerReceiver(screen,f);
@@ -67,6 +69,11 @@ public class MonitorService extends Service {
   String style=WidgetStyle.size(this)+":"+WidgetStyle.color(this)+":"+WidgetStyle.opacity(this);
   if(!style.equals(panelStyle)){WidgetStyle.apply(this,panel);panelStyle=style;}
   panel.setLayoutDirection(Prefs.ar()?View.LAYOUT_DIRECTION_RTL:View.LAYOUT_DIRECTION_LTR);
+  View update=panel.findViewById(R.id.widget_update);
+  boolean available=Updater.updateAvailable(this);
+  update.setVisibility(available?View.VISIBLE:View.GONE);
+  if(available)update.setAlpha(UpdateIndicator.bright(SystemClock.elapsedRealtime())?1f:0.18f);
+
   String[] rows=PanelText.lines(reading,Prefs.languageCode());
   rows[0]=WidgetStyle.header(this,snapshot,rows[0]);
   int[] ids={R.id.widget_reading,R.id.widget_fan1,R.id.widget_fan2};
@@ -74,8 +81,11 @@ public class MonitorService extends Service {
   panel.findViewById(R.id.fan1_row).setVisibility(!WidgetStyle.fans(this)||rows[1].isEmpty()?View.GONE:View.VISIBLE);
   panel.findViewById(R.id.fan2_row).setVisibility(!WidgetStyle.fans(this)||rows[2].isEmpty()?View.GONE:View.VISIBLE);
   TextView extra=panel.findViewById(R.id.widget_extra);String more=WidgetStyle.extra(this,snapshot);if(!thermal.isEmpty())more=more.isEmpty()?thermal:thermal+"\n"+more;extra.setText(more);extra.setVisibility(more.isEmpty()?View.GONE:View.VISIBLE);
+  HeatWarnings.Display heat=HeatWarnings.display(this,heatAlerts);
+  TextView warning=panel.findViewById(R.id.widget_heat);
+  warning.setText(heat.text);warning.setTextColor(heat.color);warning.setVisibility(heat.text.isEmpty()?View.GONE:View.VISIBLE);
   status="Panel visible";
  }
  @Override public IBinder onBind(Intent i){return null;}
- @Override public void onDestroy(){ui.removeCallbacks(tick);worker.shutdownNow();uploadWorker.shutdownNow();hide();unregisterReceiver(screen);status="Stopped";thermal="";snapshot=new SensorSnapshot("Monitoring stopped",java.util.Collections.emptyMap());try{TemperatureWidget.refresh(this,"Monitoring stopped. Open PTM.");}catch(RuntimeException ignored){}stopForeground(true);super.onDestroy();}
+ @Override public void onDestroy(){ui.removeCallbacks(tick);worker.shutdownNow();uploadWorker.shutdownNow();hide();HeatWarnings.stop(this);heatAlerts=java.util.Collections.emptyList();unregisterReceiver(screen);status="Stopped";thermal="";snapshot=new SensorSnapshot("Monitoring stopped",java.util.Collections.emptyMap());try{TemperatureWidget.refresh(this,"Monitoring stopped. Open PTM.");}catch(RuntimeException ignored){}stopForeground(true);super.onDestroy();}
 }

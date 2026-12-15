@@ -1,1 +1,17 @@
-<resources><string name="app_name">Monitor de temperatura de proyectores</string></resources>
+<resources>
+ <string name="app_name">Monitor de temperatura de proyectores</string>
+ <string name="update_available">Nueva versión disponible</string>
+ <string name="heat_settings">Avisos de sobrecalentamiento</string>
+ <string name="heat_intro">Configure límites por sensor según el fabricante. No se presupone una temperatura segura. PTM no puede evitar el sobrecalentamiento.</string>
+ <string name="heat_no_sensors">Inicie la monitorización para detectar sensores.</string>
+ <string name="heat_warning_limit">Umbral de aviso (°C)</string>
+ <string name="heat_critical_limit">Umbral crítico (°C)</string>
+ <string name="heat_remove">Desactivar aviso del sensor</string>
+ <string name="heat_invalid">Introduzca límites de -40 a 150 °C; el crítico debe superar al de aviso.</string>
+ <string name="heat_warn">Temperatura alta</string>
+ <string name="heat_critical">Temperatura crítica</string>
+ <string name="heat_unknown">Lectura del sensor caliente no disponible</string>
+ <string name="heat_channel">Alertas de temperatura</string>
+ <string name="heat_advice">Compruebe la ventilación y siga las instrucciones del fabricante.</string>
+ <string name="heat_set">Guardar</string>
+</resources>

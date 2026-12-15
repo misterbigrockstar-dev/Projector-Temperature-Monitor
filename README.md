@@ -89,6 +89,9 @@ Read-only hwmon discovery for recognized drivers; ordered fallbacks to standard 
 - 727/727 проверок приложения, включая 590 проверок многоязычности. В предыдущем интеграционном прогоне — 101 проверка криптографического прототипа и 11 серверных тестов.
 - APK собран без подписи. Новый APK не опубликован. Отображение новых языков, RTL и навигация пультом ещё не проверены на устройстве. Автообновление остаётся 0.3.5-alpha.
 
+### Update indicator and overheat warnings (0.3.9-alpha candidate)
+A pulsing rounded green badge with red "New version" marks a newer available version in the floating overlay. The standard launcher widget uses a steady clickable badge. Per-sensor, per-source warning and critical temperature limits can be explicitly configured. No universal safe temperatures are assumed. Warnings appear in the widget, app and Android notifications (subject to system settings); missing or stale data from a previously hot sensor does not imply cooling. Monitoring does not control cooling or replace hardware protection. All six languages supported. 770 application assertions passed; unsigned source candidate; hardware validation pending.
+
 ## 0.3.8-alpha (локальный тестовый кандидат)
 
 Расширен список hwmon-контроллеров, исправлена обработка нулевых и отрицательных температур, добавлена проверка enable/fault. На Screeneo S6 с Android 6.0 проверено обновление с 0.2.2-alpha без очистки данных, три температуры, два вентилятора, история и плавающая панель. RPM не подтверждены. Отдельный публичный APK не выпускался.

@@ -1,1 +1,17 @@
-<resources><string name="app_name">مراقب درجة حرارة أجهزة العرض</string></resources>
+<resources>
+ <string name="app_name">مراقب درجة حرارة أجهزة العرض</string>
+ <string name="update_available">يتوفر إصدار جديد</string>
+ <string name="heat_settings">تحذيرات ارتفاع الحرارة</string>
+ <string name="heat_intro">اضبط حدود كل مستشعر وفق مواصفات المصنّع. لا توجد درجة حرارة آمنة مفترضة. لا يستطيع PTM منع ارتفاع الحرارة.</string>
+ <string name="heat_no_sensors">ابدأ المراقبة لاكتشاف المستشعرات.</string>
+ <string name="heat_warning_limit">حد التحذير (°C)</string>
+ <string name="heat_critical_limit">الحد الحرج (°C)</string>
+ <string name="heat_remove">تعطيل تحذير هذا المستشعر</string>
+ <string name="heat_invalid">أدخل حدودًا من ‎-40 إلى 150 °C؛ يجب أن يكون الحد الحرج أعلى من حد التحذير.</string>
+ <string name="heat_warn">درجة حرارة مرتفعة</string>
+ <string name="heat_critical">درجة حرارة حرجة</string>
+ <string name="heat_unknown">قراءة المستشعر الساخن غير متاحة</string>
+ <string name="heat_channel">تنبيهات درجة الحرارة</string>
+ <string name="heat_advice">تحقق من التهوية واتبع تعليمات الشركة المصنّعة لجهاز العرض.</string>
+ <string name="heat_set">حفظ</string>
+</resources>

@@ -1,1 +1,17 @@
-<resources><string name="app_name">Мониторинг температуры проекторов</string></resources>
+<resources>
+ <string name="app_name">Мониторинг температуры проекторов</string>
+ <string name="update_available">Доступна новая версия</string>
+ <string name="heat_settings">Предупреждения о перегреве</string>
+ <string name="heat_intro">Задавайте пороги каждого датчика по данным производителя. Безопасная температура по умолчанию не задана. PTM не предотвращает перегрев.</string>
+ <string name="heat_no_sensors">Запустите мониторинг для обнаружения датчиков.</string>
+ <string name="heat_warning_limit">Порог предупреждения (°C)</string>
+ <string name="heat_critical_limit">Критический порог (°C)</string>
+ <string name="heat_remove">Отключить предупреждения датчика</string>
+ <string name="heat_invalid">Введите пороги от −40 до 150 °C: критический должен быть выше предупредительного.</string>
+ <string name="heat_warn">Высокая температура</string>
+ <string name="heat_critical">Критическая температура</string>
+ <string name="heat_unknown">Нет данных ранее нагретого датчика</string>
+ <string name="heat_channel">Температурные предупреждения</string>
+ <string name="heat_advice">Проверьте вентиляцию и следуйте инструкции производителя проектора.</string>
+ <string name="heat_set">Сохранить</string>
+</resources>

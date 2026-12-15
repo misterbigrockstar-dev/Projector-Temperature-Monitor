@@ -1,1 +1,17 @@
-<resources><string name="app_name">投影仪温度监测</string></resources>
+<resources>
+ <string name="app_name">投影仪温度监测</string>
+ <string name="update_available">有新版本</string>
+ <string name="heat_settings">过热警告</string>
+ <string name="heat_intro">请根据厂商规格设置各传感器阈值。没有预设安全温度。PTM 无法防止过热。</string>
+ <string name="heat_no_sensors">请启动监测以检测传感器。</string>
+ <string name="heat_warning_limit">警告阈值 (°C)</string>
+ <string name="heat_critical_limit">临界阈值 (°C)</string>
+ <string name="heat_remove">关闭此传感器警告</string>
+ <string name="heat_invalid">请输入 -40 至 150 °C 的有效阈值，临界阈值须高于警告阈值。</string>
+ <string name="heat_warn">温度过高</string>
+ <string name="heat_critical">温度达到临界阈值</string>
+ <string name="heat_unknown">此前过热的传感器读数不可用</string>
+ <string name="heat_channel">温度警报</string>
+ <string name="heat_advice">请检查通风并遵循投影仪厂商说明。</string>
+ <string name="heat_set">保存</string>
+</resources>

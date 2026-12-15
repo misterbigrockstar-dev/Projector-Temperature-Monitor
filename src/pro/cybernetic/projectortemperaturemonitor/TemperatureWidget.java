@@ -15,6 +15,13 @@ public final class TemperatureWidget extends AppWidgetProvider {
   boolean active=Prefs.get(c).getBoolean("enabled",false)&&reading.equals(MonitorService.snapshot.text);
   if(active)rows[0]=WidgetStyle.header(c,MonitorService.snapshot,rows[0]);
   v.setTextViewText(R.id.widget_reading,rows[0]);
+  HeatWarnings.Display heat=HeatWarnings.display(c,MonitorService.heatAlerts);
+  v.setTextViewText(R.id.widget_heat,heat.text);v.setTextColor(R.id.widget_heat,heat.color);
+  v.setViewVisibility(R.id.widget_heat,heat.text.isEmpty()?android.view.View.GONE:android.view.View.VISIBLE);
+
+  v.setViewVisibility(R.id.widget_update,Updater.updateAvailable(c)?android.view.View.VISIBLE:android.view.View.GONE);
+  v.setOnClickPendingIntent(R.id.widget_update,PendingIntent.getActivity(c,26,new Intent(c,MainActivity.class).putExtra("show_updates",true),PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE));
+
   for(int id:new int[]{R.id.widget_reading,R.id.widget_fan1,R.id.widget_fan2,R.id.widget_extra}){
    v.setTextViewTextSize(id,android.util.TypedValue.COMPLEX_UNIT_SP,WidgetStyle.size(c));v.setTextColor(id,WidgetStyle.color(c));
   }
