@@ -14,4 +14,6 @@
  <string name="heat_channel">Температурные предупреждения</string>
  <string name="heat_advice">Проверьте вентиляцию и следуйте инструкции производителя проектора.</string>
  <string name="heat_set">Сохранить</string>
+ <string name="monitoring_switch">Мониторинг</string>
+ <string name="position_cancel">Отмена</string>
 </resources>

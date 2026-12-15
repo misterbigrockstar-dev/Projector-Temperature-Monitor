@@ -1,0 +1,19 @@
+<resources>
+ <string name="app_name">Projektor-Temperaturmonitor</string>
+ <string name="update_available">Neue Version verfügbar</string>
+ <string name="heat_settings">Überhitzungswarnungen</string>
+ <string name="heat_intro">Grenzwerte für jeden Sensor nach Herstellerangaben festlegen. Es ist keine sichere Standardtemperatur vorgegeben. PTM kann Überhitzung nicht verhindern.</string>
+ <string name="heat_no_sensors">Überwachung starten, um Sensoren zu erkennen.</string>
+ <string name="heat_warning_limit">Warnschwelle (°C)</string>
+ <string name="heat_critical_limit">Kritische Schwelle (°C)</string>
+ <string name="heat_remove">Warnungen für diesen Sensor deaktivieren</string>
+ <string name="heat_invalid">Gültige Grenzwerte von −40 bis 150 °C eingeben. Die kritische Schwelle muss über der Warnschwelle liegen.</string>
+ <string name="heat_warn">Hohe Temperatur</string>
+ <string name="heat_critical">Kritische Temperatur</string>
+ <string name="heat_unknown">Messwert des zuvor heißen Sensors nicht verfügbar</string>
+ <string name="heat_channel">Temperaturwarnungen</string>
+ <string name="heat_advice">Belüftung prüfen und die Anweisungen des Projektorherstellers befolgen.</string>
+ <string name="heat_set">Speichern</string>
+ <string name="monitoring_switch">Überwachung</string>
+ <string name="position_cancel">Abbrechen</string>
+</resources>

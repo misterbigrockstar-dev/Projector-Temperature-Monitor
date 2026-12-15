@@ -15,6 +15,12 @@ PTM помогает контролировать нагрев проектор�
 - Проверка обновлений из GitHub, проверка SHA-256 и сертификата подписи, установка с подтверждением и локальный журнал обновлений.
 - Просмотр диагностики и добровольная отправка отчётов по HTTPS (по умолчанию выключена).
 
+## 0.3.11-alpha / Manual test candidate
+
+Signed with the existing public release certificate. [APK](downloads/PTM-0.3.11-alpha.apk?raw=true) ([SHA-256](downloads/PTM-0.3.11-alpha.apk.sha256)). Android 6.0+ (API 23). Tested on JMGO X3 / Philips Screeneo S6 with an isolated test signature; all unsigned APK entries match this candidate. 13 interface languages, nine-position D-pad grid, adaptive monitoring, seven-day local temperature history. End-to-end public in-app upgrade acceptance is pending. Automatic update feed remains 0.3.5-alpha until that test.
+
+Тестовая версия для ручной установки. Проверены меню расположения виджета и работа мониторинга на JMGO X3. Полный цикл обновления публичного APK ещё не проверен. Автоматический канал пока не переключён.
+
 ## Совместимость
 
 Android 6.0 и новее (API 23+). Первые испытания проводились на JMGO X3 / Philips Screeneo S6. Для других устройств предусмотрен универсальный профиль Linux thermal; доступность датчиков зависит от прошивки. Проверены установка, запуск, история температур и плавающая панель на Skyworth 4K Google TV Stick с Android 14. Другие модели требуют проверки.

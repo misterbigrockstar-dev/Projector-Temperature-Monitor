@@ -9,7 +9,7 @@ import android.view.*;
 public class MainActivity extends Activity {
  private final Handler ui=new Handler(Looper.getMainLooper());
  private TextView values,status,heatStatus;
- private final Runnable tick=new Runnable(){public void run(){values.setText(PanelText.display(MonitorService.reading,Prefs.languageCode())+(MonitorService.thermal.isEmpty()?"":"\n"+MonitorService.thermal));status.setText(PanelText.display(MonitorService.status,Prefs.languageCode())+Prefs.tr(" | Overlay: "," | Поверх окон: ")+Prefs.yes(Settings.canDrawOverlays(MainActivity.this))+Prefs.tr(" | Usage: "," | Статистика: ")+Prefs.yes(Foreground.allowed(MainActivity.this))+Prefs.tr(" | Widgets: "," | Виджеты: ")+TemperatureWidget.count(MainActivity.this));HeatWarnings.Display heat=HeatWarnings.display(MainActivity.this,MonitorService.heatAlerts);heatStatus.setText(heat.text);heatStatus.setTextColor(heat.color);heatStatus.setVisibility(heat.text.isEmpty()?View.GONE:View.VISIBLE);ui.postDelayed(this,1000);}};
+ private final Runnable tick=new Runnable(){public void run(){values.setText(PanelText.display(MonitorService.reading,Prefs.languageCode())+(MonitorService.thermal.isEmpty()?"":"\n"+MonitorService.thermal));status.setText(PanelText.display(MonitorService.status,Prefs.languageCode())+Prefs.tr(" | Overlay: "," | Поверх окон: ")+Prefs.yes(Settings.canDrawOverlays(MainActivity.this))+Prefs.tr(" | Usage: "," | Статистика: ")+Prefs.yes(Foreground.allowed(MainActivity.this))+Prefs.tr(" | Widgets: "," | Виджеты: ")+TemperatureWidget.count(MainActivity.this));HeatWarnings.Display heat=HeatWarnings.display(MainActivity.this,MonitorService.heatAlerts);heatStatus.setText(heat.text);heatStatus.setTextColor(heat.color);heatStatus.setVisibility(heat.text.isEmpty()?View.GONE:View.VISIBLE);ui.postDelayed(this,2000);}};
  private void button(LinearLayout l,String text,Runnable action){Button b=new Button(this);b.setText(text);b.setAllCaps(false);b.setOnClickListener(v->action.run());l.addView(b);}
  private void chooseIcon(){
   LinearLayout list=new LinearLayout(this);list.setOrientation(1);list.setPadding(20,8,20,8);
@@ -30,10 +30,29 @@ public class MainActivity extends Activity {
   }).setNegativeButton(android.R.string.cancel,null).show();
  }
  private void choosePosition(){
-  String[] names=Prefs.ru()?new String[]{"Сверху слева","Сверху по центру","Сверху справа","Слева","По центру","Справа","Снизу слева","Снизу по центру","Снизу справа"}:Prefs.translateArray(new String[]{"Top left","Top center","Top right","Center left","Center","Center right","Bottom left","Bottom center","Bottom right"});
-  final int[] selected={Math.max(0,Math.min(8,Prefs.get(this).getInt("position",8)))};
-  new AlertDialog.Builder(this).setTitle(Prefs.tr("Widget position","Позиция виджета")).setSingleChoiceItems(names,selected[0],(a,b)->selected[0]=b)
-   .setPositiveButton(android.R.string.ok,(a,b)->Prefs.get(this).edit().putInt("position",selected[0]).apply()).setNegativeButton(android.R.string.cancel,null).show();
+  String[] names=WidgetPosition.labels(Prefs.languageCode());
+  int selected=WidgetPosition.clamp(Prefs.get(this).getInt("position",8));
+  LinearLayout grid=new LinearLayout(this);grid.setOrientation(1);grid.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+  int pad=(int)(12*getResources().getDisplayMetrics().density+.5f);grid.setPadding(pad,pad,pad,pad);
+  AlertDialog dialog=new AlertDialog.Builder(this).setTitle(Prefs.tr("Widget position","Позиция виджета")).setView(grid).setNegativeButton(R.string.position_cancel,null).create();
+  Button[] cells=new Button[9];
+  String[] arrows={"\u2196","\u2191","\u2197","\u2190","\u2022","\u2192","\u2199","\u2193","\u2198"};
+  for(int row=0;row<3;row++){
+   LinearLayout line=new LinearLayout(this);line.setOrientation(0);grid.addView(line,new LinearLayout.LayoutParams(-1,-2));
+   for(int col=0;col<3;col++){
+    final int pos=row*3+col;Button cell=new Button(this);cells[pos]=cell;cell.setId(View.generateViewId());
+    cell.setText((pos==selected?"\u2713 ":"")+arrows[pos]+"\n"+names[pos]);cell.setContentDescription(names[pos]);cell.setAllCaps(false);cell.setTextSize(14);cell.setMinHeight(pad*6);cell.setFocusable(true);
+    line.addView(cell,new LinearLayout.LayoutParams(0,-2,1));
+    cell.setOnClickListener(v->{Prefs.get(this).edit().putInt("position",pos).apply();dialog.dismiss();});
+   }
+  }
+  for(int i=0;i<9;i++){
+   Button cell=cells[i];cell.setNextFocusLeftId(cells[WidgetPosition.move(i,0,-1)].getId());cell.setNextFocusRightId(cells[WidgetPosition.move(i,0,1)].getId());
+   cell.setNextFocusUpId(cells[WidgetPosition.move(i,-1,0)].getId());cell.setNextFocusDownId(cells[WidgetPosition.move(i,1,0)].getId());
+  }
+  dialog.show();
+  int width=Math.min(getResources().getDisplayMetrics().widthPixels-pad*4,pad*50);
+  dialog.getWindow().setLayout(width,-2);cells[selected].requestFocus();
  }
  private void privacy(boolean initial){
   String message=Prefs.tr("Help improve PTM by sharing optional diagnostic reports with the app developer? Reports contain device model, Android and app versions, permission flags and error counts. No serial numbers, viewing history or temperature history. The HTTPS server necessarily sees the connection IP. You may decline and use all features. You can change your choice in Privacy.","Помогите улучшить PTM: разрешить отправку обезличенных диагностических данных разработчику приложения? Передаются модель устройства, версии Android и приложения, состояние разрешений и счётчики ошибок. Серийные номера, история просмотра и температур не передаются. Сервер HTTPS видит IP подключения. Отказ не ограничивает функции. Согласие можно изменить в разделе конфиденциальности.");
@@ -47,7 +66,7 @@ public class MainActivity extends Activity {
   if(consent)new Thread(()->DiagnosticUpload.sendIfChanged(getApplicationContext()),"ptm-report").start();
  }
  private void chooseLanguage(){
-  String[] keys={"system","ru","en","zh-CN","es","ar","pt"};String[] labels={Prefs.tr("System","Системный"),"Русский","English","\u7b80\u4f53\u4e2d\u6587","Espa\u00f1ol","\u0627\u0644\u0639\u0631\u0628\u064a\u0629","Portugu\u00eas"};
+  String[] keys=LanguageCatalog.codes();String[] labels=LanguageCatalog.names(Prefs.tr("System","\u0421\u0438\u0441\u0442\u0435\u043c\u043d\u044b\u0439"));
   int selected=java.util.Arrays.asList(keys).indexOf(Prefs.get(this).getString("language","system"));
   new AlertDialog.Builder(this).setTitle(Prefs.tr("Language","Язык")).setSingleChoiceItems(labels,Math.max(0,selected),(dialog,i)->{
    Prefs.language(this,keys[i]);dialog.dismiss();recreate();
@@ -171,8 +190,9 @@ public class MainActivity extends Activity {
   values=new TextView(this);values.setTextSize(24);values.setPadding(0,20,0,20);l.addView(values);
   status=new TextView(this);status.setTextSize(14);l.addView(status);
   heatStatus=new TextView(this);heatStatus.setTextSize(18);heatStatus.setVisibility(View.GONE);l.addView(heatStatus);
-  button(l,Prefs.tr("Start monitoring","Запустить мониторинг"),()->start());
-  button(l,Prefs.tr("Stop monitoring","Остановить мониторинг"),()->{Prefs.get(this).edit().putBoolean("enabled",false).apply();stopService(new Intent(this,MonitorService.class));});
+  Switch monitoring=new Switch(this);monitoring.setText(R.string.monitoring_switch);monitoring.setTextSize(20);monitoring.setFocusable(true);monitoring.setShowText(false);
+  monitoring.setChecked(Prefs.get(this).getBoolean("enabled",false));l.addView(monitoring);
+  monitoring.setOnCheckedChangeListener((v,checked)->{if(checked)start();else{Prefs.get(this).edit().putBoolean("enabled",false).apply();stopService(new Intent(this,MonitorService.class));}});
   button(l,Prefs.tr("Appearance / Icon theme","Оформление / Тема иконки"),()->chooseIcon());
   button(l,Prefs.tr("Widget position","Позиция виджета"),()->choosePosition());
   button(l,Prefs.tr("Widget appearance","Оформление виджета"),()->WidgetStyle.show(this));

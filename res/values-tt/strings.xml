@@ -1,0 +1,19 @@
+<resources>
+ <string name="app_name">Проекторлар температурасын күзәтү</string>
+ <string name="update_available">Яңа версия бар</string>
+ <string name="heat_settings">Артык кызу турында кисәтүләр</string>
+ <string name="heat_intro">Һәр датчикның чикләрен җитештерүче мәгълүматлары буенча көйләгез. Алдан билгеләнгән куркынычсыз температура юк. PTM артык кызудан сакламый.</string>
+ <string name="heat_no_sensors">Датчикларны табу өчен мониторингны башлагыз.</string>
+ <string name="heat_warning_limit">Кисәтү чиге (°C)</string>
+ <string name="heat_critical_limit">Критик чик (°C)</string>
+ <string name="heat_remove">Датчик кисәтүен сүндерү</string>
+ <string name="heat_invalid">−40 тан 150 °C кадәр чикләр кертегез: критик чик кисәтү чигеннән югарырак булырга тиеш.</string>
+ <string name="heat_warn">Югары температура</string>
+ <string name="heat_critical">Критик температура</string>
+ <string name="heat_unknown">Элек кызган датчик мәгълүматлары юк</string>
+ <string name="heat_channel">Температура кисәтүләре</string>
+ <string name="heat_advice">Җилләтүне тикшерегез һәм проектор җитештерүчесе күрсәтмәләрен үтәгез.</string>
+ <string name="heat_set">Саклау</string>
+ <string name="monitoring_switch">Мониторинг</string>
+ <string name="position_cancel">Гамәлдән чыгару</string>
+</resources>

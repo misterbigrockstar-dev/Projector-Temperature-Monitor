@@ -8,7 +8,7 @@ test -f "$JAR"; test -x "$TOOLS/aapt2"
 rm -rf build/classes build/tests build/dex build/generated
 mkdir -p build/classes build/tests build/dex .local
 chmod 700 .local
-javac --release 8 -d build/tests src/pro/cybernetic/projectortemperaturemonitor/{ProjectorProfile,JmgoX3,GenericThermal,SensorSnapshot,ThermalDumpParser,Hwmon,SensorSources,FaultFingerprint,RetryBackoff,SensorAvailability,ChineseStrings,PanelText,LocaleStrings,UpdateIndicator,HeatAlarm}.java test/pro/cybernetic/projectortemperaturemonitor/{ParserTest,RetryBackoffTest,SnapshotFreshnessTest,HwmonTopologyTest,SensorAvailabilityTest,ChineseStringsTest,LocaleStringsTest,UpdateIndicatorTest,HeatAlarmTest}.java
+javac --release 8 -d build/tests src/pro/cybernetic/projectortemperaturemonitor/{ProjectorProfile,JmgoX3,GenericThermal,SensorSnapshot,ThermalDumpParser,Hwmon,SensorSources,FaultFingerprint,RetryBackoff,SensorAvailability,ChineseStrings,PanelText,LocaleStrings,UpdateIndicator,HeatAlarm,HistorySchedule,ExtendedStrings,LanguageCatalog,HistoryRetention,HistoryRange,HistoryPlot,MonitoringCadence,WidgetPosition}.java test/pro/cybernetic/projectortemperaturemonitor/{ParserTest,RetryBackoffTest,SnapshotFreshnessTest,HwmonTopologyTest,SensorAvailabilityTest,ChineseStringsTest,LocaleStringsTest,UpdateIndicatorTest,HeatAlarmTest,HistoryScheduleTest,ExtendedStringsTest,HistoryRetentionTest,HistoryPlotTest,MonitoringCadenceTest,WidgetPositionTest}.java
 java -cp build/tests pro.cybernetic.projectortemperaturemonitor.ParserTest
 java -cp build/tests pro.cybernetic.projectortemperaturemonitor.RetryBackoffTest
 java -cp build/tests pro.cybernetic.projectortemperaturemonitor.SnapshotFreshnessTest
@@ -18,9 +18,16 @@ java -cp build/tests pro.cybernetic.projectortemperaturemonitor.ChineseStringsTe
 java -cp build/tests pro.cybernetic.projectortemperaturemonitor.LocaleStringsTest
 java -cp build/tests pro.cybernetic.projectortemperaturemonitor.UpdateIndicatorTest
 java -cp build/tests pro.cybernetic.projectortemperaturemonitor.HeatAlarmTest
+java -cp build/tests pro.cybernetic.projectortemperaturemonitor.HistoryScheduleTest
+java -cp build/tests pro.cybernetic.projectortemperaturemonitor.ExtendedStringsTest
+java -cp build/tests pro.cybernetic.projectortemperaturemonitor.HistoryRetentionTest
+java -cp build/tests pro.cybernetic.projectortemperaturemonitor.HistoryPlotTest
+java -cp build/tests pro.cybernetic.projectortemperaturemonitor.MonitoringCadenceTest
+java -cp build/tests pro.cybernetic.projectortemperaturemonitor.WidgetPositionTest
+python3 test/test_history_retention.py
 "$TOOLS/aapt2" compile --dir res -o build/resources.zip
 MANIFEST=AndroidManifest.xml
-APK=PTM-0.3.9-alpha.apk
+APK=PTM-0.3.11-alpha.apk
 "$TOOLS/aapt2" link -I "$JAR" --java build/generated --manifest "$MANIFEST" -o build/unsigned.apk build/resources.zip
 javac --release 8 -cp "$JAR" -d build/classes $(find src build/generated -name '*.java')
 jar cf build/classes.jar -C build/classes .
@@ -31,10 +38,11 @@ with ZipFile('build/unsigned.apk','a',ZIP_DEFLATED) as z:
  z.write('build/dex/classes.dex','classes.dex')
 PY
 "$TOOLS/zipalign" -f -p 4 build/unsigned.apk build/aligned.apk
-if [[ ! -f .local/alpha.jks ]]; then
- umask 077
- python3 -c 'import secrets; print(secrets.token_hex(24))' > .local/pass
- keytool -genkeypair -keystore .local/alpha.jks -storepass:file .local/pass -keypass:file .local/pass -alias ptm-alpha -dname 'CN=PTM Alpha,O=Cybernetic Pro' -keyalg RSA -keysize 3072 -validity 3650 -storetype PKCS12
+if [[ "${1:-}" == "--unsigned" ]]; then
+ echo "Unsigned aligned APK: build/aligned.apk"; exit 0
+fi
+if [[ ! -f .local/alpha.jks || ! -f .local/pass ]]; then
+ echo "Existing authorized signing credentials required; use --unsigned for development" >&2; exit 1
 fi
 "$TOOLS/apksigner" sign --ks .local/alpha.jks --ks-key-alias ptm-alpha --ks-pass file:.local/pass --min-sdk-version 23 --out "build/$APK" build/aligned.apk
 "$TOOLS/apksigner" verify --min-sdk-version 23 --verbose --print-certs "build/$APK"

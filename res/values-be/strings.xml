@@ -1,0 +1,19 @@
+<resources>
+ <string name="app_name">Маніторынг тэмпературы праектараў</string>
+ <string name="update_available">Даступная новая версія</string>
+ <string name="heat_settings">Папярэджанні пра перагрэў</string>
+ <string name="heat_intro">Задавайце парогі кожнага датчыка паводле даных вытворцы. Бяспечная тэмпература па змаўчанні не зададзена. PTM не прадухіляе перагрэў.</string>
+ <string name="heat_no_sensors">Запусціце маніторынг для выяўлення датчыкаў.</string>
+ <string name="heat_warning_limit">Парог папярэджання (°C)</string>
+ <string name="heat_critical_limit">Крытычны парог (°C)</string>
+ <string name="heat_remove">Адключыць папярэджанні датчыка</string>
+ <string name="heat_invalid">Увядзіце парогі ад −40 да 150 °C: крытычны павінен быць вышэйшым за папераджальны.</string>
+ <string name="heat_warn">Высокая тэмпература</string>
+ <string name="heat_critical">Крытычная тэмпература</string>
+ <string name="heat_unknown">Няма даных раней нагрэтага датчыка</string>
+ <string name="heat_channel">Тэмпературныя папярэджанні</string>
+ <string name="heat_advice">Праверце вентыляцыю і выконвайце інструкцыі вытворцы праектара.</string>
+ <string name="heat_set">Захаваць</string>
+ <string name="monitoring_switch">Маніторынг</string>
+ <string name="position_cancel">Скасаваць</string>
+</resources>

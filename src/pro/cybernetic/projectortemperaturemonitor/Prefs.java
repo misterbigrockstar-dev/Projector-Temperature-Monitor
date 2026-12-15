@@ -7,16 +7,10 @@ final class Prefs {
  static void init(Context c){language=get(c).getString("language","system");}
  static void language(Context c,String lang){get(c).edit().putString("language",lang).apply();language=lang;}
  static java.util.Locale locale(){
-  String l=language;
-  if("zh-CN".equals(l))return java.util.Locale.SIMPLIFIED_CHINESE;
-  if("pt".equals(l))return new java.util.Locale("pt","PT");
-  if("ru".equals(l)||"en".equals(l)||"es".equals(l)||"ar".equals(l)||"pt".equals(l))return new java.util.Locale(l);
-  return android.content.res.Resources.getSystem().getConfiguration().locale;
+  java.util.Locale explicit=LanguageCatalog.explicit(language);
+  return explicit!=null?explicit:android.content.res.Resources.getSystem().getConfiguration().locale;
  }
- static String languageCode(){
-  String l=locale().getLanguage();
-  return "zh".equals(l)||"ru".equals(l)||"es".equals(l)||"ar".equals(l)||"pt".equals(l)?l:"en";
- }
+ static String languageCode(){return LanguageCatalog.effective(locale().getLanguage());}
  static boolean zh(){return "zh".equals(languageCode());}
  static boolean ar(){return "ar".equals(languageCode());}
  static boolean ru(){return "ru".equals(languageCode());}
