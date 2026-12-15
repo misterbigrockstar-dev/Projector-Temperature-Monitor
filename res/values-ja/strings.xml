@@ -16,4 +16,6 @@
  <string name="heat_set">保存</string>
  <string name="monitoring_switch">モニタリング</string>
  <string name="position_cancel">キャンセル</string>
+    <string name="monitoring_active">監視中</string>
+    <string name="diagnostic_delivery">診断情報の送信</string>
 </resources>

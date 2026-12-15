@@ -16,4 +16,6 @@
  <string name="heat_set">حفظ</string>
  <string name="monitoring_switch">المراقبة</string>
  <string name="position_cancel">إلغاء</string>
+    <string name="monitoring_active">المراقبة نشطة</string>
+    <string name="diagnostic_delivery">إرسال التشخيص</string>
 </resources>

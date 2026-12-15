@@ -16,4 +16,6 @@
  <string name="heat_set">Саклау</string>
  <string name="monitoring_switch">Мониторинг</string>
  <string name="position_cancel">Гамәлдән чыгару</string>
+    <string name="monitoring_active">Мониторинг актив</string>
+    <string name="diagnostic_delivery">Диагностиканы җибәрү</string>
 </resources>

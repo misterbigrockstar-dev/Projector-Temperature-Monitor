@@ -1,0 +1,16 @@
+package pro.cybernetic.projectortemperaturemonitor;
+import java.util.concurrent.atomic.AtomicBoolean;
+final class UpdateWorkflow {
+ static final String JMGO_INSTALLER="com.jmgo.PackageInstaller";
+ private final AtomicBoolean busy=new AtomicBoolean();
+ boolean begin(){return busy.compareAndSet(false,true);}
+ void end(){busy.set(false);}
+ boolean busy(){return busy.get();}
+ static boolean legacy(int api,String pkg,boolean system,boolean contentSupported,boolean fileSupported){
+  return api==23&&JMGO_INSTALLER.equals(pkg)&&system&&!contentSupported&&fileSupported;
+ }
+ static int percent(long bytes,long total){
+  return total<=0||bytes<0?-1:(int)Math.min(100,Math.floor(100.0*bytes/total));
+ }
+ static int adbState(int value){return value==0?0:value==1?1:-1;}
+}

@@ -6,6 +6,14 @@ final class Telemetry {
  private final Hwmon hwmon=new Hwmon();
  private final RetryBackoff rootRetry=new RetryBackoff(), genericRetry=new RetryBackoff(), hwmonRetry=new RetryBackoff();
  private Boolean previousRootPermission;
+ private GenericThermal genericTopology;
+ private long genericScanned=-1;
+ private GenericThermal generic(long now){
+  if(genericTopology==null||genericScanned<0||now<genericScanned||now-genericScanned>=60000){
+   genericTopology=GenericThermal.discover(new File("/sys/class/thermal"));genericScanned=now;
+  }
+  return genericTopology;
+ }
  private int thermalStatus=-1;
  private float thermalHeadroom=Float.NaN;
  private long lastHeadroom=-30000;
@@ -41,13 +49,14 @@ final class Telemetry {
  }
  SensorSnapshot sample(android.content.Context c,boolean allowRoot){
 
-  String[] paths=profile.paths(),values=new String[paths.length];
-  SensorAvailability.Status[] readState=new SensorAvailability.Status[paths.length];
   long sampleTime=android.os.SystemClock.elapsedRealtime();
   if(previousRootPermission==null||previousRootPermission!=allowRoot){
-   rootRetry.reset();genericRetry.reset();hwmonRetry.reset();hwmon.reset();previousRootPermission=allowRoot;
+   rootRetry.reset();genericRetry.reset();hwmonRetry.reset();hwmon.reset();genericScanned=-1;previousRootPermission=allowRoot;
   }
-  if(profile instanceof GenericThermal&&!genericRetry.ready(sampleTime))return alternatives(c,SensorSnapshot.from(profile,values));
+  ProjectorProfile selected=profile instanceof GenericThermal?generic(sampleTime):profile;
+  String[] paths=selected.paths(),values=new String[paths.length];
+  SensorAvailability.Status[] readState=new SensorAvailability.Status[paths.length];
+  if(profile instanceof GenericThermal&&!genericRetry.ready(sampleTime))return alternatives(c,SensorSnapshot.from(selected,values));
   for(int i=0;i<paths.length;i++){
    try(InputStream in=new FileInputStream(paths[i])){values[i]=read(in);}
    catch(IOException|SecurityException failure){readState[i]=directFailure(paths[i],failure);}
@@ -74,7 +83,7 @@ final class Telemetry {
     }catch(InterruptedException e){Thread.currentThread().interrupt();rootRetry.failed(android.os.SystemClock.elapsedRealtime());}catch(Exception ignored){rootRetry.failed(android.os.SystemClock.elapsedRealtime());}finally{if(p!=null)p.destroy();}
    }
   }
-  SensorSnapshot snapshot=SensorSnapshot.from(profile,values).measuredAt(android.os.SystemClock.elapsedRealtime());
+  SensorSnapshot snapshot=SensorSnapshot.from(selected,values).measuredAt(android.os.SystemClock.elapsedRealtime());
   if(profile instanceof JmgoX3)snapshot=snapshot.withVendorAvailability(SensorAvailability.jmgo(values,readState));
   if(profile instanceof GenericThermal){
    if(snapshot.temperatures.isEmpty())genericRetry.failed(android.os.SystemClock.elapsedRealtime());else genericRetry.reset();
@@ -88,7 +97,7 @@ final class Telemetry {
  private SensorSnapshot genericFallback(){
   long now=android.os.SystemClock.elapsedRealtime();
   if(profile instanceof GenericThermal||!genericRetry.ready(now))return null;
-  GenericThermal generic=new GenericThermal();String[] paths=generic.paths(),v=new String[paths.length];
+  GenericThermal generic=generic(now);String[] paths=generic.paths(),v=new String[paths.length];
   for(int i=0;i<paths.length;i++){try(InputStream in=new FileInputStream(paths[i])){v[i]=read(in);}catch(IOException|SecurityException ignored){}}
   SensorSnapshot direct=SensorSnapshot.from(generic,v).measuredAt(android.os.SystemClock.elapsedRealtime());
   if(!direct.temperatures.isEmpty()){genericRetry.reset();return direct;}

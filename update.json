@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "versionCode": 26,
-  "version": "0.3.12-alpha",
-  "sha256": "2c407345780b75b659d4517c764c493faa80832f2366b7dcee6d13aadd2a0e22",
-  "notes_ru": "При открытии окна обновлений фокус устанавливается на «Проверить сейчас». OK на пульте запускает проверку. Также доступны адаптивный мониторинг, история температур за 7 дней, 9 позиций виджета и 13 языков.",
-  "notes_en": "The update dialog focuses Check now by default; pressing OK on a TV remote runs a check. Also includes adaptive monitoring, seven-day temperature history, nine widget positions and 13 languages."
+  "versionCode": 27,
+  "version": "0.4.0-alpha",
+  "sha256": "297acc59b457028d58e719a14aa30b5bb836202724e3aec02d532a620f384a2e",
+  "notes_ru": "Совместимость со штатным установщиком JMGO на Android 6, прогресс загрузки, защита от повторной проверки и загрузки, состояние ADB и мониторинга, улучшенное обнаружение датчиков. 13 языков. Альфа-версия.",
+  "notes_en": "Native JMGO installer compatibility on Android 6, download progress, duplicate-request guards, ADB and monitoring status, improved sensor discovery. 13 languages. Alpha release."
 }

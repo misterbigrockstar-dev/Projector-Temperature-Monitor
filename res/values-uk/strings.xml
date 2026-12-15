@@ -16,4 +16,6 @@
  <string name="heat_set">Зберегти</string>
  <string name="monitoring_switch">Моніторинг</string>
  <string name="position_cancel">Скасувати</string>
+    <string name="monitoring_active">Моніторинг активний</string>
+    <string name="diagnostic_delivery">Надсилання діагностики</string>
 </resources>

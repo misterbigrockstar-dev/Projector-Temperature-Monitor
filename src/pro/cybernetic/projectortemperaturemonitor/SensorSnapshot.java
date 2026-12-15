@@ -36,7 +36,7 @@ final class SensorSnapshot {
    put(m,"T2",JmgoX3.temp(values[2]));
   }else if(profile instanceof GenericThermal){
    for(int i=0;i+1<values.length;i+=2){
-    int zone=i/2;
+    int zone=((GenericThermal)profile).zoneAt(i/2);
     put(m,GenericThermal.label(values[i],zone)+" [TZ"+zone+"]",GenericThermal.temperature(values[i+1]));
    }
   }
