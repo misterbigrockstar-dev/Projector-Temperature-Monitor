@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "versionCode": 28,
-  "version": "0.4.1-alpha",
-  "sha256": "2e67bf0145d74595580b7c86dbd8bb597b6502b3d806203c550080b1ca835975",
-  "notes_ru": "Исправлен статус после обновления, сохранён минутный интервал истории при перезапуске службы, ограничены повторные автоматические проверки и время загрузки манифеста.",
-  "notes_en": "Reset stale update status after installation, preserve one-minute history spacing across service restarts, throttle automatic retry requests and bound metadata transfer time."
+  "versionCode": 29,
+  "version": "0.4.2-alpha",
+  "sha256": "4c6cc0aeada7cc48a37865f639097410a45e2d8d2e614e9b2fbea3028aef5428",
+  "notes_ru": "Язык интерфейса определяется автоматически по языку Android. Если перевод отсутствует, используется английский. Код отсутствующего языка отправляется разработчику только с согласия пользователя. Ручное меню выбора языка удалено.",
+  "notes_en": "Automatically follow the Android system language. Fall back to English if unsupported. Report the missing language code only with user consent. Remove the manual language selector."
 }

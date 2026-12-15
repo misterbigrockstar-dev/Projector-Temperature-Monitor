@@ -32,7 +32,7 @@ def analyze(db, days=30, model="", version="", error="", now=None):
         compatibility = r["errors"]["missing_sensor"]["count"]
         items.append({"id":rid,"date":datetime.fromtimestamp(received,timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
                       "manufacturer":r["manufacturer"],"model":r["model"],"api":r["api"],"version":r["version"],
-                      "profile":r["profile"],"problems":problems,"compatibility":compatibility})
+                      "profile":r["profile"],"problems":problems,"compatibility":compatibility,"missing_language":r.get("missing_language","")})
     groups = {}
     counts = Counter()
     for r in items:
@@ -44,4 +44,4 @@ def analyze(db, days=30, model="", version="", error="", now=None):
     return {"reports":len(items),"duplicate_reports":duplicate_reports,"compatibility_reports":sum(bool(r["compatibility"]) for r in items),"with_errors":sum(bool(r["problems"]) for r in items),
             "models":len({(r["manufacturer"],r["model"]) for r in items}),
             "groups":[(*k,*v) for k,v in sorted(groups.items())],
-            "errors":counts.most_common(),"recent":items[:100]}
+            "errors":counts.most_common(),"missing_languages":Counter(r["missing_language"] for r in items if r["missing_language"]).most_common(),"recent":items[:100]}

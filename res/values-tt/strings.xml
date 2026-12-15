@@ -18,4 +18,5 @@
  <string name="position_cancel">Гамәлдән чыгару</string>
     <string name="monitoring_active">Мониторинг актив</string>
     <string name="diagnostic_delivery">Диагностиканы җибәрү</string>
+    <string name="missing_language_privacy">Система теле хупланмаса, PTM инглиз телен куллана. Ризалыгыгыз белән тәрҗемәне планлаштыру өчен диагностика хисабына җитмәгән тел коды гына өстәлә.</string>
 </resources>

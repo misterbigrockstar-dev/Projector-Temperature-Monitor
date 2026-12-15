@@ -79,6 +79,7 @@ public class MainActivity extends Activity {
  }
  private void privacy(boolean initial){
   String message=Prefs.tr("Help improve PTM by sharing optional diagnostic reports with the app developer? Reports contain device model, Android and app versions, permission flags and error counts. No serial numbers, viewing history or temperature history. The HTTPS server necessarily sees the connection IP. You may decline and use all features. You can change your choice in Privacy.","Помогите улучшить PTM: разрешить отправку обезличенных диагностических данных разработчику приложения? Передаются модель устройства, версии Android и приложения, состояние разрешений и счётчики ошибок. Серийные номера, история просмотра и температур не передаются. Сервер HTTPS видит IP подключения. Отказ не ограничивает функции. Согласие можно изменить в разделе конфиденциальности.");
+  message+="\n\n"+getString(R.string.missing_language_privacy);
   new AlertDialog.Builder(this).setTitle(Prefs.tr("Optional diagnostics","Добровольная диагностика")).setMessage(message)
    .setPositiveButton(Prefs.tr("Allow","Разрешить"),(x,y)->setConsent(true))
    .setNegativeButton(Prefs.tr("Decline","Отказаться"),(x,y)->setConsent(false))
@@ -87,13 +88,6 @@ public class MainActivity extends Activity {
  private void setConsent(boolean consent){
   DiagnosticUpload.configure(this,consent,DiagnosticUpload.DEFAULT_ENDPOINT);
   if(consent)new Thread(()->DiagnosticUpload.sendIfChanged(getApplicationContext()),"ptm-report").start();
- }
- private void chooseLanguage(){
-  String[] keys=LanguageCatalog.codes();String[] labels=LanguageCatalog.names(Prefs.tr("System","\u0421\u0438\u0441\u0442\u0435\u043c\u043d\u044b\u0439"));
-  int selected=java.util.Arrays.asList(keys).indexOf(Prefs.get(this).getString("language","system"));
-  new AlertDialog.Builder(this).setTitle(Prefs.tr("Language","Язык")).setSingleChoiceItems(labels,Math.max(0,selected),(dialog,i)->{
-   Prefs.language(this,keys[i]);dialog.dismiss();recreate();
-  }).setNegativeButton(android.R.string.cancel,null).show();
  }
  @Override protected void attachBaseContext(Context base){super.attachBaseContext(Prefs.localized(base));}
  private String availabilityLabel(SensorAvailability.Status status){
@@ -236,7 +230,6 @@ public class MainActivity extends Activity {
   button(l,Prefs.tr("Detected sensors","Обнаруженные датчики"),()->new AlertDialog.Builder(this).setTitle(Prefs.tr("Sensors","Датчики")).setMessage(sensorDetails(MonitorService.snapshot)).setPositiveButton(android.R.string.ok,null).show());
   button(l,getString(R.string.heat_settings),()->HeatWarnings.settings(this,MonitorService.snapshot));
   button(l,Prefs.tr("PTM updates","Обновления PTM"),()->updates());
-  button(l,Prefs.tr("Language","Язык"),()->chooseLanguage());
   button(l,Prefs.tr("Privacy","Конфиденциальность"),()->privacy(false));
   deliveryStatus=new TextView(this);deliveryStatus.setTextSize(14);l.addView(deliveryStatus);
   button(l,Prefs.tr("Allow overlay","Разрешить показ поверх приложений"),()->settings(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,Uri.parse("package:"+getPackageName()))));
@@ -246,10 +239,10 @@ public class MainActivity extends Activity {
   for(int i=0;i<names.length;i++){RadioButton r=new RadioButton(this);r.setId(100+i);r.setText(names[i]);modes.addView(r);}
   modes.check(100+Prefs.get(this).getInt("mode",0));modes.setOnCheckedChangeListener((g,id)->Prefs.get(this).edit().putInt("mode",id-100).apply());l.addView(modes);
   TextView disclaimer=new TextView(this);disclaimer.setText(Prefs.tr("Unavailable data: --. T1/T2 locations and fan speed units are unverified. PWM is duty cycle, not RPM. PTM only reads sensor data. Use the launcher widget menu if supported.","-- означает отсутствие данных. Расположение T1/T2 и единицы скорости вентилятора не подтверждены. PWM — коэффициент заполнения, а не обороты. PTM только считывает данные. Виджет можно добавить через меню лаунчера, если оно поддерживается."));l.addView(disclaimer);
-  if(!DiagnosticUpload.settings(this).getBoolean("consent_decided_v2",false))ui.post(()->privacy(true));
+  if(DiagnosticUpload.needsConsent(this))ui.post(()->privacy(true));
   else if(getIntent().getBooleanExtra("show_updates",false))ui.post(()->updates());
   new Thread(()->{try{Updater.check(getApplicationContext(),false);}catch(Exception ignored){}},"ptm-auto-check").start();
  }
- @Override protected void onResume(){super.onResume();refreshAdb();syncMonitoring();if(Prefs.get(this).getBoolean("enabled",false)&&!MonitorService.running)try{start();}catch(RuntimeException e){Diagnostics.record(this,"boot",e);}ui.removeCallbacks(tick);ui.post(tick);}
+ @Override protected void onResume(){super.onResume();DiagnosticUpload.requestLocaleReport(getApplicationContext());refreshAdb();syncMonitoring();if(Prefs.get(this).getBoolean("enabled",false)&&!MonitorService.running)try{start();}catch(RuntimeException e){Diagnostics.record(this,"boot",e);}ui.removeCallbacks(tick);ui.post(tick);}
  @Override protected void onPause(){ui.removeCallbacks(tick);super.onPause();}
 }
