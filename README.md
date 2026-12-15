@@ -17,9 +17,9 @@ PTM помогает контролировать нагрев проектор�
 
 ## 0.3.11-alpha / Manual test candidate
 
-Signed with the existing public release certificate. [APK](downloads/PTM-0.3.11-alpha.apk?raw=true) ([SHA-256](downloads/PTM-0.3.11-alpha.apk.sha256)). Android 6.0+ (API 23). Tested on JMGO X3 / Philips Screeneo S6 with an isolated test signature; all unsigned APK entries match this candidate. 13 interface languages, nine-position D-pad grid, adaptive monitoring, seven-day local temperature history. End-to-end public in-app upgrade acceptance is pending. The 0.4.2-alpha update feed is current. The user confirmed the in-app upgrade from 0.4.0-alpha to 0.4.1-alpha on JMGO X3.
+Signed with the existing public release certificate. [APK](downloads/PTM-0.3.11-alpha.apk?raw=true) ([SHA-256](downloads/PTM-0.3.11-alpha.apk.sha256)). Android 6.0+ (API 23). Tested on JMGO X3 / Philips Screeneo S6 with an isolated test signature; all unsigned APK entries match this candidate. 13 interface languages, nine-position D-pad grid, adaptive monitoring, seven-day local temperature history. End-to-end public in-app upgrade acceptance is pending. The 0.4.3-alpha update feed is current. The user confirmed the in-app upgrade from 0.4.0-alpha to 0.4.1-alpha on JMGO X3.
 
-Тестовая версия для ручной установки. Проверены меню расположения виджета и работа мониторинга на JMGO X3. Пользователь подтвердил встроенное обновление 0.4.0-alpha → 0.4.1-alpha на JMGO X3. В канале обновлений доступна версия 0.4.2-alpha.
+Тестовая версия для ручной установки. Проверены меню расположения виджета и работа мониторинга на JMGO X3. Пользователь подтвердил встроенное обновление 0.4.0-alpha → 0.4.1-alpha на JMGO X3. В канале обновлений доступна версия 0.4.3-alpha.
 
 ## Совместимость
 
@@ -29,7 +29,7 @@ Android 6.0 и новее (API 23+). Первые испытания прово�
 
 ## Установка
 
-Версия в канале автоматического обновления: **0.4.2-alpha**. [Скачать подписанный APK](downloads/PTM-0.4.2-alpha.apk?raw=true) ([SHA-256](downloads/PTM-0.4.2-alpha.apk.sha256)). [Версия 0.3.12-alpha](downloads/PTM-0.3.12-alpha.apk?raw=true). [Версия 0.3.11-alpha](downloads/PTM-0.3.11-alpha.apk?raw=true). [Предыдущая версия 0.3.4-alpha](downloads/PTM-0.3.4-alpha.apk?raw=true). Установите APK, разрешите показ поверх других приложений и доступ к статистике использования, если необходима панель на рабочем столе. Root не обязателен.
+Версия в канале автоматического обновления: **0.4.3-alpha**. [Скачать подписанный APK](downloads/PTM-0.4.3-alpha.apk?raw=true) ([SHA-256](downloads/PTM-0.4.3-alpha.apk.sha256)). [Версия 0.3.12-alpha](downloads/PTM-0.3.12-alpha.apk?raw=true). [Версия 0.3.11-alpha](downloads/PTM-0.3.11-alpha.apk?raw=true). [Предыдущая версия 0.3.4-alpha](downloads/PTM-0.3.4-alpha.apk?raw=true). Установите APK, разрешите показ поверх других приложений и доступ к статистике использования, если необходима панель на рабочем столе. Root не обязателен.
 
 ## Обратная связь
 
@@ -116,3 +116,9 @@ A pulsing rounded green badge with red "New version" marks a newer available ver
 PTM follows the Android system language, with English as fallback. Missing language codes may be submitted with optional diagnostic consent; see PRIVACY.md.
 
 PTM автоматически использует язык Android, при отсутствии перевода — английский. Код отсутствующего языка передаётся только с согласия на соответствующую диагностику.
+
+### VIDAA / HomeOS — separate prototype
+
+[PTM for VIDAA 0.1.0-alpha](vidaa/README.md) is a separate web capability prototype. It is not a VIDAA Store release and has no verified hardware sensor access. Android APKs and their update channel are independent. Hardware API access and official SDK approval are pending.
+
+[Прототип PTM для VIDAA](vidaa/README.md): отдельная веб-реализация. Доступ к аппаратным датчикам и SDK пока не подтверждён.

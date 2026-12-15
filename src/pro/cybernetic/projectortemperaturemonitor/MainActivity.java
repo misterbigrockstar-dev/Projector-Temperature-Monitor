@@ -13,6 +13,56 @@ public class MainActivity extends Activity {
  private boolean syncingMonitoring;
  private static final UpdateWorkflow checks=new UpdateWorkflow(),downloads=new UpdateWorkflow();
  private ProgressDialog downloadProgress;
+ private boolean launchChecked,resumed,launchPromptHandled;
+ private Updater.Info launchCandidate;
+ private AlertDialog launchPrompt;
+ private void startLaunchCheck(){
+  if(launchChecked||launchPromptHandled)return;
+  launchChecked=true;
+  new Thread(()->{
+   try{
+    Updater.Info next=Updater.startupCandidate(getApplicationContext());
+    runOnUiThread(()->{
+     if(isFinishing()||isDestroyed()||launchPromptHandled)return;
+     launchCandidate=next;maybeShowLaunchUpdate();
+    });
+   }catch(Exception ignored){}
+  },"ptm-launch-check").start();
+ }
+ private void maybeShowLaunchUpdate(){
+  if(!resumed||!hasWindowFocus()||isFinishing()||isDestroyed()||launchPromptHandled||updateBusy||downloads.busy()||launchCandidate==null)return;
+  final Updater.Info next=launchCandidate;
+  if(!Updater.mayRemind(this,next.code)){launchCandidate=null;return;}
+  launchPromptHandled=true;launchCandidate=null;
+  LinearLayout list=new LinearLayout(this);list.setOrientation(1);int pad=(int)(20*getResources().getDisplayMetrics().density);list.setPadding(pad,pad/2,pad,pad/2);
+  TextView installed=new TextView(this);installed.setText(getString(R.string.update_installed_version,installedVersion()));installed.setTextSize(16);list.addView(installed);
+  TextView available=new TextView(this);available.setText(getString(R.string.update_target_version,next.version));available.setTextSize(16);list.addView(available);
+  TextView heading=new TextView(this);heading.setText(R.string.update_changes_heading);heading.setTextSize(16);heading.setTypeface(null,android.graphics.Typeface.BOLD);heading.setPadding(0,pad/2,0,0);list.addView(heading);
+  ScrollView scroll=new ScrollView(this);scroll.setFocusable(true);
+  TextView notes=new TextView(this);notes.setText(next.notes.trim().isEmpty()?getString(R.string.update_changes_unavailable):next.notes);notes.setTextSize(16);
+  scroll.addView(notes);
+  int max=Math.max(pad*2,(int)(getResources().getDisplayMetrics().heightPixels*0.22));
+  notes.measure(View.MeasureSpec.makeMeasureSpec(Math.max(pad,getResources().getDisplayMetrics().widthPixels/2-pad*2),View.MeasureSpec.AT_MOST),View.MeasureSpec.makeMeasureSpec(0,View.MeasureSpec.UNSPECIFIED));
+  list.addView(scroll,new LinearLayout.LayoutParams(-1,Math.min(max,notes.getMeasuredHeight()+pad)));
+
+  CheckBox skip=new CheckBox(this);skip.setText(R.string.ignore_update_version);skip.setChecked(false);skip.setFocusable(true);list.addView(skip);
+  AlertDialog dialog=new AlertDialog.Builder(this).setTitle(getString(R.string.update_available_title,next.version)).setView(list)
+   .setPositiveButton(R.string.update_now,(a,b)->downloadUpdate(next))
+   .setNegativeButton(R.string.update_cancel,(a,b)->{if(skip.isChecked())Updater.ignoreVersion(this,next.code);}).create();
+  launchPrompt=dialog;
+  dialog.setOnCancelListener(a->{if(skip.isChecked())Updater.ignoreVersion(this,next.code);});
+  dialog.setOnDismissListener(a->{if(launchPrompt==dialog)launchPrompt=null;});
+  dialog.setOnShowListener(a->{
+   Button update=dialog.getButton(AlertDialog.BUTTON_POSITIVE),cancel=dialog.getButton(AlertDialog.BUTTON_NEGATIVE);
+   update.setFocusable(true);update.requestFocus();
+   skip.setId(View.generateViewId());update.setId(View.generateViewId());cancel.setId(View.generateViewId());scroll.setId(View.generateViewId());
+   update.setNextFocusUpId(skip.getId());cancel.setNextFocusUpId(skip.getId());skip.setNextFocusDownId(update.getId());skip.setNextFocusUpId(scroll.getId());scroll.setNextFocusDownId(skip.getId());
+  });
+  dialog.show();
+  dialog.getButton(AlertDialog.BUTTON_POSITIVE).requestFocus();
+ }
+ @Override public void onWindowFocusChanged(boolean focused){super.onWindowFocusChanged(focused);if(focused)maybeShowLaunchUpdate();}
+
  private void refreshAdb(){
   int state=-1;
   try{state=UpdateWorkflow.adbState(Settings.Global.getInt(getContentResolver(),Settings.Global.ADB_ENABLED,-1));}catch(RuntimeException ignored){}
@@ -80,10 +130,12 @@ public class MainActivity extends Activity {
  private void privacy(boolean initial){
   String message=Prefs.tr("Help improve PTM by sharing optional diagnostic reports with the app developer? Reports contain device model, Android and app versions, permission flags and error counts. No serial numbers, viewing history or temperature history. The HTTPS server necessarily sees the connection IP. You may decline and use all features. You can change your choice in Privacy.","Помогите улучшить PTM: разрешить отправку обезличенных диагностических данных разработчику приложения? Передаются модель устройства, версии Android и приложения, состояние разрешений и счётчики ошибок. Серийные номера, история просмотра и температур не передаются. Сервер HTTPS видит IP подключения. Отказ не ограничивает функции. Согласие можно изменить в разделе конфиденциальности.");
   message+="\n\n"+getString(R.string.missing_language_privacy);
-  new AlertDialog.Builder(this).setTitle(Prefs.tr("Optional diagnostics","Добровольная диагностика")).setMessage(message)
+  AlertDialog consentDialog=new AlertDialog.Builder(this).setTitle(Prefs.tr("Optional diagnostics","Добровольная диагностика")).setMessage(message)
    .setPositiveButton(Prefs.tr("Allow","Разрешить"),(x,y)->setConsent(true))
    .setNegativeButton(Prefs.tr("Decline","Отказаться"),(x,y)->setConsent(false))
-   .setCancelable(!initial).show();
+   .setCancelable(!initial).create();
+  if(initial)consentDialog.setOnDismissListener(x->{if(!isFinishing()&&!isDestroyed()){if(getIntent().getBooleanExtra("show_updates",false))updates();else startLaunchCheck();}});
+  consentDialog.show();
  }
  private void setConsent(boolean consent){
   DiagnosticUpload.configure(this,consent,DiagnosticUpload.DEFAULT_ENDPOINT);
@@ -131,6 +183,7 @@ public class MainActivity extends Activity {
  private boolean updateBusy=false;
  private void updates(){
   if(updateBusy)return;
+  launchPromptHandled=true;launchCandidate=null;
   updateBusy=true;
   android.content.SharedPreferences p=Updater.prefs(this);
   boolean auto=p.getBoolean("auto",true);
@@ -187,7 +240,7 @@ public class MainActivity extends Activity {
   },"ptm-download").start();
  }
  private void finishDownload(ProgressDialog progress){downloads.end();if(progress.isShowing())progress.dismiss();if(downloadProgress==progress)downloadProgress=null;}
- @Override protected void onDestroy(){if(downloadProgress!=null&&downloadProgress.isShowing())downloadProgress.dismiss();super.onDestroy();}
+ @Override protected void onDestroy(){launchCandidate=null;launchPromptHandled=true;if(launchPrompt!=null&&launchPrompt.isShowing())launchPrompt.dismiss();if(downloadProgress!=null&&downloadProgress.isShowing())downloadProgress.dismiss();super.onDestroy();}
  private static final int EXPORT_HISTORY=303;
  private void exportHistory(){
   Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("text/csv").putExtra(Intent.EXTRA_TITLE,"PTM-temperatures.csv");
@@ -241,8 +294,8 @@ public class MainActivity extends Activity {
   TextView disclaimer=new TextView(this);disclaimer.setText(Prefs.tr("Unavailable data: --. T1/T2 locations and fan speed units are unverified. PWM is duty cycle, not RPM. PTM only reads sensor data. Use the launcher widget menu if supported.","-- означает отсутствие данных. Расположение T1/T2 и единицы скорости вентилятора не подтверждены. PWM — коэффициент заполнения, а не обороты. PTM только считывает данные. Виджет можно добавить через меню лаунчера, если оно поддерживается."));l.addView(disclaimer);
   if(DiagnosticUpload.needsConsent(this))ui.post(()->privacy(true));
   else if(getIntent().getBooleanExtra("show_updates",false))ui.post(()->updates());
-  new Thread(()->{try{Updater.check(getApplicationContext(),false);}catch(Exception ignored){}},"ptm-auto-check").start();
+  else startLaunchCheck();
  }
- @Override protected void onResume(){super.onResume();DiagnosticUpload.requestLocaleReport(getApplicationContext());refreshAdb();syncMonitoring();if(Prefs.get(this).getBoolean("enabled",false)&&!MonitorService.running)try{start();}catch(RuntimeException e){Diagnostics.record(this,"boot",e);}ui.removeCallbacks(tick);ui.post(tick);}
- @Override protected void onPause(){ui.removeCallbacks(tick);super.onPause();}
+ @Override protected void onResume(){super.onResume();resumed=true;DiagnosticUpload.requestLocaleReport(getApplicationContext());refreshAdb();syncMonitoring();if(Prefs.get(this).getBoolean("enabled",false)&&!MonitorService.running)try{start();}catch(RuntimeException e){Diagnostics.record(this,"boot",e);}ui.removeCallbacks(tick);ui.post(tick);}
+ @Override protected void onPause(){resumed=false;ui.removeCallbacks(tick);super.onPause();}
 }

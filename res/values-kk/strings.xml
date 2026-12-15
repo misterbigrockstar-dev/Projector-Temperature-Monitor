@@ -19,4 +19,12 @@
     <string name="monitoring_active">Мониторинг белсенді</string>
     <string name="diagnostic_delivery">Диагностиканы жіберу</string>
     <string name="missing_language_privacy">Жүйе тілі қолдау таппаса, PTM ағылшын тілін қолданады. Келісіміңізбен аударманы жоспарлау үшін диагностикалық есепке тек жетіспейтін тіл коды қосылады.</string>
+    <string name="update_available_title">Жаңарту қолжетімді: %1$s</string>
+    <string name="update_now">Жаңарту</string>
+    <string name="ignore_update_version">Осы нұсқа туралы еске салмау</string>
+    <string name="update_cancel">Бас тарту</string>
+    <string name="update_installed_version">Ағымдағы нұсқа: %1$s</string>
+    <string name="update_target_version">Жаңа нұсқа: %1$s</string>
+    <string name="update_changes_heading">Жаңалықтар</string>
+    <string name="update_changes_unavailable">Өзгерістер сипаттамасы жоқ.</string>
 </resources>

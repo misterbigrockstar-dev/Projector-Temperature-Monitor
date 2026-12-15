@@ -19,4 +19,12 @@
     <string name="monitoring_active">监测已运行</string>
     <string name="diagnostic_delivery">诊断发送</string>
     <string name="missing_language_privacy">如果不支持系统语言，PTM 将使用英语。经您同意，诊断报告仅增加缺失语言的代码，以便安排翻译。</string>
+    <string name="update_available_title">有可用更新：%1$s</string>
+    <string name="update_now">更新</string>
+    <string name="ignore_update_version">不再提醒此版本</string>
+    <string name="update_cancel">取消</string>
+    <string name="update_installed_version">当前版本：%1$s</string>
+    <string name="update_target_version">新版本：%1$s</string>
+    <string name="update_changes_heading">更新内容</string>
+    <string name="update_changes_unavailable">暂无更新说明。</string>
 </resources>

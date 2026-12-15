@@ -1,5 +1,11 @@
 # Version history / История версий
 
+## 0.4.3-alpha — signed public alpha (30)
+
+- Offer available updates at app launch; show installed and target versions and scrollable release notes, focus Update, cancel or suppress reminders for this version only. Manual checking remains available.
+- Localized dialog in 13 languages; existing verified Android installer workflow retained.
+- Source: c0bf7ffd79dc342d285209e47b1c5cdbc8fd1fe7. Automated tests passed; physical TV focus and reminder acceptance pending.
+
 ## 0.4.2-alpha — signed public alpha (29)
 
 - Automatically follow Android system language, fall back to English, remove manual language selection.

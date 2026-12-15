@@ -19,4 +19,12 @@
     <string name="monitoring_active">Überwachung aktiv</string>
     <string name="diagnostic_delivery">Diagnoseübermittlung</string>
     <string name="missing_language_privacy">Wird die Systemsprache nicht unterstützt, verwendet PTM Englisch. Mit Ihrer Zustimmung wird nur der fehlende Sprachcode zur Übersetzungsplanung in den Diagnosebericht aufgenommen.</string>
+    <string name="update_available_title">Update verfügbar: %1$s</string>
+    <string name="update_now">Aktualisieren</string>
+    <string name="ignore_update_version">Nicht mehr an diese Version erinnern</string>
+    <string name="update_cancel">Abbrechen</string>
+    <string name="update_installed_version">Installierte Version: %1$s</string>
+    <string name="update_target_version">Neue Version: %1$s</string>
+    <string name="update_changes_heading">Neuerungen</string>
+    <string name="update_changes_unavailable">Versionshinweise sind nicht verfügbar.</string>
 </resources>
