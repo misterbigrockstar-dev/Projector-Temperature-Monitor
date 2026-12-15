@@ -38,14 +38,15 @@ final class Updater {
  static Info fetch(boolean manual)throws Exception{
   HttpsURLConnection c=connect("update.json"+(manual?"?check="+System.currentTimeMillis():""));
   try(InputStream in=c.getInputStream()){
-   ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] b=new byte[4096];int n;
-   while((n=in.read(b))!=-1){if(out.size()+n>16384)throw new IOException("Metadata too large");out.write(b,0,n);}
+   ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] b=new byte[4096];int n;long started=SystemClock.elapsedRealtime();
+   while((n=in.read(b))!=-1){if(out.size()+n>16384||SystemClock.elapsedRealtime()-started>30000L)throw new IOException("Metadata limit");out.write(b,0,n);}
    return new Info(new JSONObject(out.toString("UTF-8")));
   }finally{c.disconnect();}
  }
  static synchronized Info check(Context c,boolean manual)throws Exception{
   SharedPreferences p=prefs(c);long now=System.currentTimeMillis(),last=p.getLong("last_check",0);
-  if(!manual&&(!p.getBoolean("auto",true)||(p.contains("available_code")&&now>=last&&now-last<86400000L)))return null;
+  if(!manual&&!UpdateWorkflow.autoDue(p.getBoolean("auto",true),p.contains("available_code"),last,p.getLong("last_attempt",0),now))return null;
+  p.edit().putLong("last_attempt",now).apply();
   try{
    int previousAvailable=p.getInt("available_code",0);
    Info i=fetch(manual);localCode=installed(c).versionCode;boolean newer=UpdateIndicator.available(localCode,i.code);
@@ -106,7 +107,7 @@ final class Updater {
    if(previous>0&&info.versionCode>previous){
     String notes=p.getInt("pending_code",0)==info.versionCode?p.getString("pending_notes",""):"";
     String log=p.getString("installed_version","")+" -> "+info.versionName+"\n"+new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm",Locale.US).format(new Date())+"\n"+notes;
-    p.edit().putString("last_update",log).remove("pending_code").commit();
+    p.edit().putString("last_update",log).putString("status","OK").putLong("last_check",0).putLong("last_attempt",0).remove("pending_code").remove("pending_version").remove("pending_notes").commit();
     apkFile(c).delete();UpdateInstaller.clearInstalled(c,info.versionName);notifyUpdate(c,Prefs.tr("PTM: update installed","PTM: обновление установлено"),log,25);
    }
    if(p.contains("available_code")&&!UpdateIndicator.available(info.versionCode,p.getInt("available_code",0))){

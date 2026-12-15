@@ -5,7 +5,7 @@ import unittest
 
 class Retention(unittest.TestCase):
     def test_retention_and_reopen(self):
-        old, excess = subprocess.check_output(
+        old, excess, recent = subprocess.check_output(
             ["java","-cp","build/tests","pro.cybernetic.projectortemperaturemonitor.HistoryRetentionTest","sql"],
             text=True).splitlines()
         now = 1800000000000
@@ -28,5 +28,20 @@ class Retention(unittest.TestCase):
                 db.execute(old,(now+1,))
                 db.execute(excess)
                 self.assertEqual(db.execute("SELECT COUNT(*) FROM samples").fetchone()[0],0)
+    def test_spacing_survives_database_reopen(self):
+        _, _, recent = subprocess.check_output(
+            ["java","-cp","build/tests","pro.cybernetic.projectortemperaturemonitor.HistoryRetentionTest","sql"],
+            text=True).splitlines()
+        now = 1800000000000
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)/"history.db"
+            with sqlite3.connect(path) as db:
+                db.execute("CREATE TABLE samples (time INTEGER PRIMARY KEY, data TEXT NOT NULL)")
+                db.execute("INSERT INTO samples VALUES (?, ?)", (now,"sample"))
+            with sqlite3.connect(path) as db:
+                self.assertIsNotNone(db.execute(recent,(now-60000,now)).fetchone())
+                self.assertIsNotNone(db.execute(recent,(now-1,now+59999)).fetchone())
+                self.assertIsNone(db.execute(recent,(now,now+60000)).fetchone())
+                self.assertIsNone(db.execute(recent,(now-60001,now-1)).fetchone())
 if __name__=="__main__":
     unittest.main()

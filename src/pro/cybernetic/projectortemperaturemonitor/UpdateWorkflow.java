@@ -12,5 +12,10 @@ final class UpdateWorkflow {
  static int percent(long bytes,long total){
   return total<=0||bytes<0?-1:(int)Math.min(100,Math.floor(100.0*bytes/total));
  }
+ static boolean autoDue(boolean enabled,boolean checked,long last,long attempt,long now){
+  if(!enabled)return false;
+  if(checked&&last>0&&now>=last&&now-last<86400000L)return false;
+  return attempt<=0||now<attempt||now-attempt>=900000L;
+ }
  static int adbState(int value){return value==0?0:value==1?1:-1;}
 }

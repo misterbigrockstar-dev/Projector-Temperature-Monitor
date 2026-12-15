@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "versionCode": 27,
-  "version": "0.4.0-alpha",
-  "sha256": "297acc59b457028d58e719a14aa30b5bb836202724e3aec02d532a620f384a2e",
-  "notes_ru": "Совместимость со штатным установщиком JMGO на Android 6, прогресс загрузки, защита от повторной проверки и загрузки, состояние ADB и мониторинга, улучшенное обнаружение датчиков. 13 языков. Альфа-версия.",
-  "notes_en": "Native JMGO installer compatibility on Android 6, download progress, duplicate-request guards, ADB and monitoring status, improved sensor discovery. 13 languages. Alpha release."
+  "versionCode": 28,
+  "version": "0.4.1-alpha",
+  "sha256": "2e67bf0145d74595580b7c86dbd8bb597b6502b3d806203c550080b1ca835975",
+  "notes_ru": "Исправлен статус после обновления, сохранён минутный интервал истории при перезапуске службы, ограничены повторные автоматические проверки и время загрузки манифеста.",
+  "notes_en": "Reset stale update status after installation, preserve one-minute history spacing across service restarts, throttle automatic retry requests and bound metadata transfer time."
 }
