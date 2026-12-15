@@ -19,4 +19,12 @@
     <string name="monitoring_active">監視中</string>
     <string name="diagnostic_delivery">診断情報の送信</string>
     <string name="missing_language_privacy">システム言語に対応していない場合、PTM は英語を使用します。同意がある場合のみ、翻訳計画のため未対応言語のコードを診断レポートに追加します。</string>
+    <string name="update_available_title">アップデートがあります：%1$s</string>
+    <string name="update_now">更新</string>
+    <string name="ignore_update_version">このバージョンを再通知しない</string>
+    <string name="update_cancel">キャンセル</string>
+    <string name="update_installed_version">現在のバージョン：%1$s</string>
+    <string name="update_target_version">新しいバージョン：%1$s</string>
+    <string name="update_changes_heading">更新内容</string>
+    <string name="update_changes_unavailable">更新内容はありません。</string>
 </resources>

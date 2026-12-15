@@ -15,16 +15,16 @@ final class Updater {
  static boolean updateAvailable(Context c){
   int code=localCode;
   if(code<=0)try{localCode=code=c.getPackageManager().getPackageInfo(c.getPackageName(),0).versionCode;}catch(PackageManager.NameNotFoundException e){return false;}
-  return UpdateIndicator.available(code,prefs(c).getInt("available_code",0));
+  SharedPreferences p=prefs(c);return UpdateWorkflow.remind(code,p.getInt("available_code",0),p.getInt("ignored_code",0));
  }
  static SharedPreferences prefs(Context c){return c.getSharedPreferences("ptm_update",Context.MODE_PRIVATE);}
  static PackageInfo installed(Context c)throws Exception{return c.getPackageManager().getPackageInfo(c.getPackageName(),PackageManager.GET_SIGNATURES);}
  static class Info{
-  final int code;final String version,sha,notes;
+  final int code;final String version,sha,notes,manifest;
   Info(JSONObject j)throws Exception{
    if(j.getInt("schema")!=1)throw new IOException("Unknown schema");
    code=j.getInt("versionCode");version=j.getString("version");sha=j.getString("sha256");
-   notes=j.optString("notes_"+Prefs.languageCode(),j.optString("notes_en",""));
+   notes=j.optString("notes_"+Prefs.languageCode(),j.optString("notes_en",""));manifest=j.toString();
    if(code<=0||!version.matches("[0-9]+\\.[0-9]+\\.[0-9]+(?:-[A-Za-z0-9.-]+)?")||version.length()>40||!sha.matches("[a-f0-9]{64}")||notes.length()>4000)throw new IOException("Invalid metadata");
   }
  }
@@ -43,6 +43,38 @@ final class Updater {
    return new Info(new JSONObject(out.toString("UTF-8")));
   }finally{c.disconnect();}
  }
+ static synchronized Info startupCandidate(Context c)throws Exception{
+  SharedPreferences p=prefs(c);
+  if(!p.getBoolean("auto",true))return null;
+  long now=System.currentTimeMillis();Info i;
+  if(UpdateWorkflow.launchDue(p.getLong("last_attempt",0),now)){
+   i=check(c,true);
+  }else{
+   if(!UpdateWorkflow.cachedFresh(p.getLong("last_check",0),now))return null;
+   String cached=p.getString("available_manifest","");
+   if(cached.isEmpty()||cached.length()>16384)return null;
+   i=new Info(new JSONObject(cached));
+   if(i.code!=p.getInt("available_code",0))return null;
+  }
+  return i!=null&&mayRemind(c,i.code)?i:null;
+ }
+ static boolean mayRemind(Context c,int candidate){
+  SharedPreferences p=prefs(c);
+  return p.getBoolean("auto",true)&&p.getInt("available_code",0)==candidate&&UpdateWorkflow.remind(localCode,candidate,p.getInt("ignored_code",0));
+ }
+ static void ignoreVersion(Context c,int candidate){
+  if(candidate<=0)return;
+  prefs(c).edit().putInt("ignored_code",candidate).apply();
+  ((NotificationManager)c.getSystemService(Context.NOTIFICATION_SERVICE)).cancel(24);
+  refreshWidget(c);
+ }
+ private static void refreshWidget(Context c){
+  Context app=c.getApplicationContext();
+  new Handler(Looper.getMainLooper()).post(()->{
+   try{TemperatureWidget.refresh(app,Prefs.get(app).getBoolean("enabled",false)?MonitorService.reading:"Monitoring stopped. Open PTM.");}
+   catch(RuntimeException ignored){}
+  });
+ }
  static synchronized Info check(Context c,boolean manual)throws Exception{
   SharedPreferences p=prefs(c);long now=System.currentTimeMillis(),last=p.getLong("last_check",0);
   if(!manual&&!UpdateWorkflow.autoDue(p.getBoolean("auto",true),p.contains("available_code"),last,p.getLong("last_attempt",0),now))return null;
@@ -50,15 +82,14 @@ final class Updater {
   try{
    int previousAvailable=p.getInt("available_code",0);
    Info i=fetch(manual);localCode=installed(c).versionCode;boolean newer=UpdateIndicator.available(localCode,i.code);
-   p.edit().putLong("last_check",now).putString("status",newer?i.version:"OK").putString("available",newer?i.version:"").putInt("available_code",newer?i.code:0).apply();
-   if(previousAvailable!=(newer?i.code:0)){
-    Context app=c.getApplicationContext();
-    new Handler(Looper.getMainLooper()).post(()->{
-     try{TemperatureWidget.refresh(app,Prefs.get(app).getBoolean("enabled",false)?MonitorService.reading:"Monitoring stopped. Open PTM.");}
-     catch(RuntimeException ignored){}
-    });
+   p.edit().putLong("last_check",now).putString("status",newer?i.version:"OK").putString("available",newer?i.version:"").putInt("available_code",newer?i.code:0).putString("available_manifest",newer?i.manifest:"").apply();
+   if(previousAvailable!=(newer?i.code:0))refreshWidget(c);
+   if(newer){
+    if(UpdateWorkflow.remind(localCode,i.code,p.getInt("ignored_code",0))){
+     if(p.getInt("notified",0)!=i.code){notifyUpdate(c,Prefs.tr("PTM: new version ","PTM: новая версия ")+i.version,i.notes,24);p.edit().putInt("notified",i.code).apply();}
+    }else ((NotificationManager)c.getSystemService(Context.NOTIFICATION_SERVICE)).cancel(24);
+    return i;
    }
-   if(newer){if(p.getInt("notified",0)!=i.code){notifyUpdate(c,Prefs.tr("PTM: new version ","PTM: новая версия ")+i.version,i.notes,24);p.edit().putInt("notified",i.code).apply();}return i;}
    ((NotificationManager)c.getSystemService(Context.NOTIFICATION_SERVICE)).cancel(24);return null;
   }catch(Exception e){p.edit().putString("status",e.getClass().getSimpleName()).apply();throw e;}
  }
@@ -111,9 +142,10 @@ final class Updater {
     apkFile(c).delete();UpdateInstaller.clearInstalled(c,info.versionName);notifyUpdate(c,Prefs.tr("PTM: update installed","PTM: обновление установлено"),log,25);
    }
    if(p.contains("available_code")&&!UpdateIndicator.available(info.versionCode,p.getInt("available_code",0))){
-    p.edit().putInt("available_code",0).remove("available").apply();
+    p.edit().putInt("available_code",0).remove("available").remove("available_manifest").apply();
     ((NotificationManager)c.getSystemService(Context.NOTIFICATION_SERVICE)).cancel(24);
    }
+   if(p.getInt("ignored_code",0)<=info.versionCode)p.edit().remove("ignored_code").apply();
    p.edit().putInt("installed_code",info.versionCode).putString("installed_version",info.versionName).apply();
   }catch(Exception ignored){}
  }

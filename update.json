@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "versionCode": 29,
-  "version": "0.4.2-alpha",
-  "sha256": "4c6cc0aeada7cc48a37865f639097410a45e2d8d2e614e9b2fbea3028aef5428",
-  "notes_ru": "Язык интерфейса определяется автоматически по языку Android. Если перевод отсутствует, используется английский. Код отсутствующего языка отправляется разработчику только с согласия пользователя. Ручное меню выбора языка удалено.",
-  "notes_en": "Automatically follow the Android system language. Fall back to English if unsupported. Report the missing language code only with user consent. Remove the manual language selector."
+  "versionCode": 30,
+  "version": "0.4.3-alpha",
+  "sha256": "4bb44bb1fd5ea67893946089df0f46579b1321296389fd3a184df277eb5fc83a",
+  "notes_ru": "При запуске PTM предлагается доступное обновление. В окне показаны текущая и новая версии, описание изменений, кнопки «Обновить» и «Отмена», а также отключение напоминаний об этой версии. Ручная проверка остаётся доступной.",
+  "notes_en": "Offer available updates on launch with installed and new version numbers, release notes, Update and Cancel buttons, and an option to skip reminders for this version. Manual checks remain available."
 }

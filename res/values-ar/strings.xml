@@ -19,4 +19,12 @@
     <string name="monitoring_active">المراقبة نشطة</string>
     <string name="diagnostic_delivery">إرسال التشخيص</string>
     <string name="missing_language_privacy">إذا كانت لغة النظام غير مدعومة، يستخدم PTM الإنجليزية. بموافقتك، يضاف فقط رمز اللغة غير المتوفرة إلى التقرير التشخيصي لتخطيط الترجمة.</string>
+    <string name="update_available_title">يتوفر تحديث: %1$s</string>
+    <string name="update_now">تحديث</string>
+    <string name="ignore_update_version">عدم تذكيري بهذا الإصدار</string>
+    <string name="update_cancel">إلغاء</string>
+    <string name="update_installed_version">الإصدار الحالي: %1$s</string>
+    <string name="update_target_version">الإصدار الجديد: %1$s</string>
+    <string name="update_changes_heading">ما الجديد</string>
+    <string name="update_changes_unavailable">ملاحظات الإصدار غير متاحة.</string>
 </resources>

@@ -19,4 +19,12 @@
     <string name="monitoring_active">Мониторинг актив</string>
     <string name="diagnostic_delivery">Диагностиканы җибәрү</string>
     <string name="missing_language_privacy">Система теле хупланмаса, PTM инглиз телен куллана. Ризалыгыгыз белән тәрҗемәне планлаштыру өчен диагностика хисабына җитмәгән тел коды гына өстәлә.</string>
+    <string name="update_available_title">Яңарту бар: %1$s</string>
+    <string name="update_now">Яңарту</string>
+    <string name="ignore_update_version">Бу версия турында искә төшермәскә</string>
+    <string name="update_cancel">Баш тарту</string>
+    <string name="update_installed_version">Хәзерге версия: %1$s</string>
+    <string name="update_target_version">Яңа версия: %1$s</string>
+    <string name="update_changes_heading">Яңалыклар</string>
+    <string name="update_changes_unavailable">Үзгәрешләр тасвирламасы юк.</string>
 </resources>

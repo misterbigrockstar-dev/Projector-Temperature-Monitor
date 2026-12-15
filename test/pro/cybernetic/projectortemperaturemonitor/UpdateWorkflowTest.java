@@ -17,6 +17,21 @@ public class UpdateWorkflowTest{
   ok(UpdateWorkflow.autoDue(true,true,now-86400000,0,now));
   ok(UpdateWorkflow.autoDue(true,true,now+1,now+1,now));
   ok(UpdateWorkflow.autoDue(true,true,0,0,now));
+  ok(UpdateWorkflow.remind(29,30,0));
+  ok(!UpdateWorkflow.remind(29,30,30));
+  ok(UpdateWorkflow.remind(29,31,30));
+  ok(!UpdateWorkflow.remind(30,30,0));
+  ok(!UpdateWorkflow.remind(31,30,0));
+  ok(!UpdateWorkflow.remind(0,30,0));
+  ok(UpdateWorkflow.remind(29,30,31));
+  ok(UpdateWorkflow.launchDue(0,now));
+  ok(!UpdateWorkflow.launchDue(now-899999,now));
+  ok(UpdateWorkflow.launchDue(now-900000,now));
+  ok(UpdateWorkflow.launchDue(now+1,now));
+  ok(UpdateWorkflow.cachedFresh(now-86399999,now));
+  ok(!UpdateWorkflow.cachedFresh(now-86400000,now));
+  ok(!UpdateWorkflow.cachedFresh(0,now));
+  ok(!UpdateWorkflow.cachedFresh(now+1,now));
   System.out.println("Update workflow: "+n+" assertions passed");
  }
 }

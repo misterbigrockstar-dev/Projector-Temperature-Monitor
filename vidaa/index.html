@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PTM for VIDAA</title><link rel="stylesheet" href="style.css"></head>
+<body><main><header><div><h1>PTM <small>for VIDAA</small></h1><p id="version"></p></div><p id="state" role="status"></p></header>
+<section class="panel"><h2 id="sensors-title"></h2><div id="sensors"></div><p id="warning" role="status"></p></section>
+<section class="panel"><h2 id="history-title"></h2><div class="toolbar"><button id="h1">1h</button><button id="h24">24h</button><button id="h7">7d</button></div><canvas id="chart" width="1000" height="210" aria-label="Temperature history"></canvas><p id="history-state"></p></section>
+<section class="panel"><h2 id="controls-title"></h2><div class="toolbar"><button id="toggle"></button><label id="limit-label" for="limit"></label><select id="limit"><option>60</option><option>65</option><option selected>70</option><option>75</option><option>80</option><option>85</option><option>90</option></select><button id="clear"></button><button id="export"></button></div><p id="limitations"></p></section>
+<section class="panel"><h2 id="diagnostics-title"></h2><p id="diagnostics"></p><p id="privacy"></p></section>
+</main><script src="core.js"></script><script src="provider.js"></script><script src="app.js"></script></body></html>

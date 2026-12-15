@@ -19,4 +19,12 @@
     <string name="monitoring_active">Мониторинг активен</string>
     <string name="diagnostic_delivery">Отправка диагностики</string>
     <string name="missing_language_privacy">Если язык системы не поддерживается, PTM использует английский. С вашего согласия в диагностический отчёт добавляется только код отсутствующего языка, чтобы запланировать перевод.</string>
+    <string name="update_available_title">Доступно обновление: %1$s</string>
+    <string name="update_now">Обновить</string>
+    <string name="ignore_update_version">Не напоминать об этой версии</string>
+    <string name="update_cancel">Отмена</string>
+    <string name="update_installed_version">Текущая версия: %1$s</string>
+    <string name="update_target_version">Новая версия: %1$s</string>
+    <string name="update_changes_heading">Что нового</string>
+    <string name="update_changes_unavailable">Описание изменений отсутствует.</string>
 </resources>

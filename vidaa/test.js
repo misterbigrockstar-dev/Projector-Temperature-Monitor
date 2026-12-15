@@ -1,0 +1,20 @@
+"use strict";
+var assert=require("assert"),C=require("./core"),n=0;
+function eq(a,b){assert.deepStrictEqual(a,b);n++;}
+var mem={}, storage={getItem:function(k){return mem[k]||null;},setItem:function(k,v){mem[k]=v;}}, now=1800000000000;
+eq(C.normalize([]),[]);eq(C.normalize(null),[]);
+eq(C.normalize([{id:"T1",unit:"mC",value:42300}]),[{id:"T1",unit:"C",value:42.3}]);
+eq(C.normalize([{id:"x",unit:"raw",value:2000},{id:"bad",unit:"C",value:999},{id:"x2",unit:"rpm",value:-1},{id:"x3",unit:"%",value:110},{id:"<x>",unit:"C",value:50}]),[]);
+eq(C.normalize([{id:"fan",unit:"rpm",value:1800},{id:"pwm",unit:"%",value:30}]).length,2);
+eq(C.normalize([{id:"x",unit:"C",value:NaN},{id:"y",unit:"C",value:"42"}]),[]);
+eq(C.normalize([{id:"x",unit:"C",value:42},{id:"x",unit:"C",value:43}]).length,1);
+var h=new C.History(storage,now),v=[{id:"T1",unit:"C",value:45},{id:"fan",unit:"rpm",value:1000}];
+eq(h.add([],now),false);eq(h.add(v,now),true);eq(h.rows[0].sensors.length,1);eq(h.add(v,now+59999),false);eq(h.add(v,now+60000),true);
+var h2=new C.History(storage,now+60000);eq(h2.rows.length,2);eq(h2.add(v,now+61000),false);
+eq(h2.recent(now+60000,30000).length,1);eq(C.prune(h2.rows,now+8*C.DAY),[]);
+eq(C.prune([{time:now+1,sensors:v}],now),[]);eq(C.alertSensors(v,45).length,1);eq(C.alertSensors(v,46),[]);
+eq(C.locale("ru-RU"),"ru");eq(C.locale("nl_NL"),"nl");eq(C.locale("<x>"),"");
+eq(C.csv(h2.rows).split(String.fromCharCode(10)).length,4);h2.clear();eq(new C.History(storage,now+60000).rows,[]);
+var bad=new C.History({getItem:function(){return "{bad";},setItem:function(){throw Error("quota");}},now);eq(bad.failed,true);bad.add(v,now);eq(bad.failed,true);
+var rows=[];for(var i=0;i<10081;i++)rows.push({time:now-i*60000,sensors:v});eq(C.prune(rows,now).length,10080);
+console.log("PTM VIDAA core: "+n+" assertions passed");
