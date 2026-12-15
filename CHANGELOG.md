@@ -1,5 +1,12 @@
 # Version history / История версий
 
+## 0.4.0-alpha — signed public alpha (27)
+
+- Android 6 JMGO legacy installer compatibility; standard installer retained elsewhere. Verified APK hash, package, version and certificate.
+- Download progress, duplicate-request guards, ADB status, monitoring lifecycle and improved thermal topology discovery. 13 languages.
+- Signed in-place ADB upgrade from 0.3.12-alpha to 0.4.0-alpha verified on Screeneo S6; UID, data files, permissions and foreground monitoring preserved. In-app legacy installer and 72-hour hardware acceptance pending.
+- Source: 21e464288637402918b8a2bc12d72f331eb7b733. See docs/acceptance-0.4.0.md.
+
 ## 0.3.12-alpha — signed public alpha (26)
 
 - Focus Check now when opening the update dialog; pressing OK on a TV remote starts a manual check. Daily-check setting unchanged.
@@ -13,7 +20,7 @@
 - Build source: 520514c5545a09037b8d9434bde1a59b0ae7cc0b.
 
 
-Public update feed: **0.3.12-alpha**. Public signed test APK: **0.3.12-alpha**. Source: **0.3.12-alpha (code 26)**.
+Public update feed: **0.4.0-alpha**. Public signed test APK: **0.4.0-alpha**. Source: **0.4.0-alpha (code 27)**.
 
 ## 0.3.9-alpha — 15 декабря 2026 года (тестовый исходный код)
 

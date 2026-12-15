@@ -16,4 +16,6 @@
  <string name="heat_set">Speichern</string>
  <string name="monitoring_switch">Überwachung</string>
  <string name="position_cancel">Abbrechen</string>
+    <string name="monitoring_active">Überwachung aktiv</string>
+    <string name="diagnostic_delivery">Diagnoseübermittlung</string>
 </resources>

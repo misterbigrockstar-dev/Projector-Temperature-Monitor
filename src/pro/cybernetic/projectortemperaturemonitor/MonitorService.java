@@ -11,7 +11,7 @@ public class MonitorService extends Service {
  static volatile String reading="Waiting for measurements";
  static volatile SensorSnapshot snapshot=new SensorSnapshot("Waiting",java.util.Collections.emptyMap());
  private final HistorySchedule historySchedule=new HistorySchedule();
- static volatile boolean historyWriteFailed;
+ static volatile boolean historyWriteFailed,running;
  static volatile String status="Stopped";
  static volatile String thermal="";
  private final Handler ui=new Handler(Looper.getMainLooper());
@@ -25,7 +25,7 @@ public class MonitorService extends Service {
  private View panel;
  private int panelPosition=-1,panelMargin=-1;
  private String panelStyle="";
- private volatile boolean dreaming=false;
+ private volatile boolean dreaming=false,active=false;
  private long lastSample=-1;
  private boolean interactive(){return ((PowerManager)getSystemService(POWER_SERVICE)).isInteractive()&&!dreaming;}
  private static void textIfChanged(TextView v,String text){if(!android.text.TextUtils.equals(v.getText(),text))v.setText(text);}
@@ -35,25 +35,28 @@ public class MonitorService extends Service {
   if(Intent.ACTION_DREAMING_STARTED.equals(a))dreaming=true;
   if(Intent.ACTION_DREAMING_STOPPED.equals(a))dreaming=false;
   foreground.clear();hide();ui.removeCallbacks(tick);ui.post(tick);
+  if(Intent.ACTION_SCREEN_ON.equals(a)||Intent.ACTION_DREAMING_STOPPED.equals(a))try{worker.execute(()->sample(true));}catch(RejectedExecutionException ignored){}
  }};
  private final Runnable tick=new Runnable(){public void run(){try{heatAlerts=heatWarnings.tick(MonitorService.this,snapshot,SystemClock.elapsedRealtime());if(heatWarnings.changed)TemperatureWidget.refresh(MonitorService.this,reading);updatePanel();}catch(RuntimeException e){hide();if(!"Panel error".equals(status))Diagnostics.record(MonitorService.this,"panel",e);status="Panel error";}ui.postDelayed(this,MonitoringCadence.panelInterval(interactive(),Updater.updateAvailable(MonitorService.this),!HeatWarnings.limits(MonitorService.this).isEmpty()));}};
  @Override public void onCreate(){
-  super.onCreate();wm=(WindowManager)getSystemService(WINDOW_SERVICE);
+  super.onCreate();reading="Waiting for measurements";thermal="";status="Waiting for measurements";wm=(WindowManager)getSystemService(WINDOW_SERVICE);
   IntentFilter f=new IntentFilter();f.addAction(Intent.ACTION_SCREEN_OFF);f.addAction(Intent.ACTION_SCREEN_ON);f.addAction(Intent.ACTION_DREAMING_STARTED);f.addAction(Intent.ACTION_DREAMING_STOPPED);registerReceiver(screen,f);
   NotificationManager nm=(NotificationManager)getSystemService(NOTIFICATION_SERVICE);
   if(Build.VERSION.SDK_INT>=26)nm.createNotificationChannel(new NotificationChannel("ptm","PTM",NotificationManager.IMPORTANCE_LOW));
   Notification.Builder b=Build.VERSION.SDK_INT>=26?new Notification.Builder(this,"ptm"):new Notification.Builder(this);
   PendingIntent pi=PendingIntent.getActivity(this,0,new Intent(this,MainActivity.class),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
   startForeground(23,b.setSmallIcon(R.drawable.ptm_notification).setContentTitle(Prefs.localized(this).getString(R.string.app_name)).setContentText(Prefs.tr("Read-only monitoring","Мониторинг без изменения системы")).setOngoing(true).setContentIntent(pi).build());
-  worker.scheduleWithFixedDelay(()->{try{long start=SystemClock.elapsedRealtime();boolean warnings=!HeatWarnings.limits(this).isEmpty();if(!MonitoringCadence.sampleDue(lastSample,start,interactive(),warnings))return;lastSample=start;snapshot=telemetry.sample(this,Prefs.get(this).getBoolean("root",false));reading=snapshot.text;thermal=telemetry.thermal(this);long now=android.os.SystemClock.elapsedRealtime();if(historySchedule.due(Prefs.get(this).getBoolean("history",true),snapshot,now)){
-   try{if(HistoryStore.get(this).record(snapshot)){historySchedule.saved(snapshot,now);historyWriteFailed=false;}}
-   catch(RuntimeException e){historySchedule.failed(now);historyWriteFailed=true;android.util.Log.w("PTM","Local history unavailable: "+e.getClass().getSimpleName());}
-  }}catch(Exception e){if(!"Measurements unavailable".equals(reading))Diagnostics.record(this,"sampling",e);reading="Measurements unavailable";snapshot=new SensorSnapshot(reading,java.util.Collections.emptyMap());} ui.post(()->{try{TemperatureWidget.refresh(this,reading);}catch(RuntimeException e){Diagnostics.record(this,"widget",e);}});},0,5,TimeUnit.SECONDS);
+  active=true;running=true;
+  worker.scheduleWithFixedDelay(()->sample(false),0,5,TimeUnit.SECONDS);
   worker.scheduleWithFixedDelay(()->{try{HistoryStore.get(this).prune(false);}catch(RuntimeException e){historyWriteFailed=true;android.util.Log.w("PTM","History retention failed: "+e.getClass().getSimpleName());}},0,60,TimeUnit.SECONDS);
   uploadWorker.scheduleWithFixedDelay(()->DiagnosticUpload.sendIfChanged(this),30,900,TimeUnit.SECONDS);
   uploadWorker.scheduleWithFixedDelay(()->{try{Updater.check(this,false);}catch(Exception ignored){}},60,3600,TimeUnit.SECONDS);
   ui.post(tick);
  }
+ private void sample(boolean wake){try{long start=SystemClock.elapsedRealtime();boolean warnings=!HeatWarnings.limits(this).isEmpty();if(!active||!Prefs.get(this).getBoolean("enabled",false)||worker.isShutdown()||!(wake?MonitoringCadence.wakeDue(lastSample,start):MonitoringCadence.sampleDue(lastSample,start,interactive(),warnings)))return;lastSample=start;SensorSnapshot measured=telemetry.sample(this,Prefs.get(this).getBoolean("root",false));String thermalState=telemetry.thermal(this);if(!active||Thread.currentThread().isInterrupted())return;snapshot=measured;reading=measured.text;thermal=thermalState;long now=android.os.SystemClock.elapsedRealtime();if(historySchedule.due(Prefs.get(this).getBoolean("history",true),snapshot,now)){
+   try{if(HistoryStore.get(this).record(snapshot)){historySchedule.saved(snapshot,now);historyWriteFailed=false;}}
+   catch(RuntimeException e){historySchedule.failed(now);historyWriteFailed=true;android.util.Log.w("PTM","Local history unavailable: "+e.getClass().getSimpleName());}
+  }}catch(Exception e){if(!active||Thread.currentThread().isInterrupted())return;if(!"Measurements unavailable".equals(reading))Diagnostics.record(this,"sampling",e);reading="Measurements unavailable";snapshot=new SensorSnapshot(reading,java.util.Collections.emptyMap());} ui.post(()->{if(!active)return;try{TemperatureWidget.refresh(this,reading);}catch(RuntimeException e){Diagnostics.record(this,"widget",e);}});}
  @Override public int onStartCommand(Intent i,int flags,int id){if(!Prefs.get(this).getBoolean("enabled",false)){stopSelf();return START_NOT_STICKY;}return START_STICKY;}
  private void hide(){if(panel!=null){try{wm.removeViewImmediate(panel);}catch(RuntimeException ignored){}panel=null;}}
  private void updatePanel(){
@@ -95,5 +98,5 @@ public class MonitorService extends Service {
   status="Panel visible";
  }
  @Override public IBinder onBind(Intent i){return null;}
- @Override public void onDestroy(){ui.removeCallbacks(tick);worker.shutdownNow();uploadWorker.shutdownNow();hide();HeatWarnings.stop(this);heatAlerts=java.util.Collections.emptyList();unregisterReceiver(screen);status="Stopped";reading="Monitoring stopped";thermal="";snapshot=new SensorSnapshot("Monitoring stopped",java.util.Collections.emptyMap());try{TemperatureWidget.refresh(this,"Monitoring stopped. Open PTM.");}catch(RuntimeException ignored){}stopForeground(true);super.onDestroy();}
+ @Override public void onDestroy(){active=false;running=false;ui.removeCallbacks(tick);worker.shutdownNow();uploadWorker.shutdownNow();hide();HeatWarnings.stop(this);heatAlerts=java.util.Collections.emptyList();unregisterReceiver(screen);status="Stopped";reading="Monitoring stopped";thermal="";snapshot=new SensorSnapshot("Monitoring stopped",java.util.Collections.emptyMap());try{TemperatureWidget.refresh(this,"Monitoring stopped. Open PTM.");}catch(RuntimeException ignored){}stopForeground(true);super.onDestroy();}
 }

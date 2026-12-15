@@ -8,8 +8,31 @@ import android.widget.*;
 import android.view.*;
 public class MainActivity extends Activity {
  private final Handler ui=new Handler(Looper.getMainLooper());
- private TextView values,status,heatStatus;
- private final Runnable tick=new Runnable(){public void run(){values.setText(PanelText.display(MonitorService.reading,Prefs.languageCode())+(MonitorService.thermal.isEmpty()?"":"\n"+MonitorService.thermal));status.setText(PanelText.display(MonitorService.status,Prefs.languageCode())+Prefs.tr(" | Overlay: "," | Поверх окон: ")+Prefs.yes(Settings.canDrawOverlays(MainActivity.this))+Prefs.tr(" | Usage: "," | Статистика: ")+Prefs.yes(Foreground.allowed(MainActivity.this))+Prefs.tr(" | Widgets: "," | Виджеты: ")+TemperatureWidget.count(MainActivity.this));HeatWarnings.Display heat=HeatWarnings.display(MainActivity.this,MonitorService.heatAlerts);heatStatus.setText(heat.text);heatStatus.setTextColor(heat.color);heatStatus.setVisibility(heat.text.isEmpty()?View.GONE:View.VISIBLE);ui.postDelayed(this,2000);}};
+ private TextView values,status,heatStatus,adbStatus,serviceStatus,deliveryStatus;
+ private Switch monitoring;
+ private boolean syncingMonitoring;
+ private static final UpdateWorkflow checks=new UpdateWorkflow(),downloads=new UpdateWorkflow();
+ private ProgressDialog downloadProgress;
+ private void refreshAdb(){
+  int state=-1;
+  try{state=UpdateWorkflow.adbState(Settings.Global.getInt(getContentResolver(),Settings.Global.ADB_ENABLED,-1));}catch(RuntimeException ignored){}
+  adbStatus.setText("ADB: "+(state<0?"--":Prefs.yes(state==1)));
+ }
+ private void syncMonitoring(){
+  if(monitoring==null)return;
+  boolean desired=Prefs.get(this).getBoolean("enabled",false);
+  syncingMonitoring=true;try{if(monitoring.isChecked()!=desired)monitoring.setChecked(desired);}finally{syncingMonitoring=false;}
+  textIfChanged(serviceStatus,getString(R.string.monitoring_active)+": "+Prefs.yes(MonitorService.running));
+  SharedPreferences diag=DiagnosticUpload.settings(this);
+  boolean consent=diag.getBoolean("consent_decided_v2",false)&&diag.getBoolean("consent",false);
+  String delivery=consent?diag.getString("last_status","--"):Prefs.yes(false);
+  long success=consent?diag.getLong("last_success",0):0;
+  if(success>0)delivery+=" | "+java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT,java.text.DateFormat.SHORT,Prefs.locale()).format(new java.util.Date(success));
+  textIfChanged(deliveryStatus,getString(R.string.diagnostic_delivery)+": "+delivery);
+ }
+ private void textIfChanged(TextView v,String text){if(!android.text.TextUtils.equals(v.getText(),text))v.setText(text);}
+
+ private final Runnable tick=new Runnable(){public void run(){syncMonitoring();textIfChanged(values,PanelText.display(MonitorService.reading,Prefs.languageCode())+(MonitorService.thermal.isEmpty()?"":"\n"+MonitorService.thermal));textIfChanged(status,PanelText.display(MonitorService.status,Prefs.languageCode())+Prefs.tr(" | Overlay: "," | Поверх окон: ")+Prefs.yes(Settings.canDrawOverlays(MainActivity.this))+Prefs.tr(" | Usage: "," | Статистика: ")+Prefs.yes(Foreground.allowed(MainActivity.this))+Prefs.tr(" | Widgets: "," | Виджеты: ")+TemperatureWidget.count(MainActivity.this));HeatWarnings.Display heat=HeatWarnings.display(MainActivity.this,MonitorService.heatAlerts);textIfChanged(heatStatus,heat.text);if(heatStatus.getCurrentTextColor()!=heat.color)heatStatus.setTextColor(heat.color);int visibility=heat.text.isEmpty()?View.GONE:View.VISIBLE;if(heatStatus.getVisibility()!=visibility)heatStatus.setVisibility(visibility);ui.postDelayed(this,2000);}};
  private Button button(LinearLayout l,String text,Runnable action){Button b=new Button(this);b.setText(text);b.setAllCaps(false);b.setOnClickListener(v->action.run());l.addView(b);return b;}
  private void chooseIcon(){
   LinearLayout list=new LinearLayout(this);list.setOrientation(1);list.setPadding(20,8,20,8);
@@ -123,21 +146,24 @@ public class MainActivity extends Activity {
   automatic.setOnCheckedChangeListener((v,on)->p.edit().putBoolean("auto",on).apply());list.addView(automatic);
   TextView current=new TextView(this);current.setText(versionLabel());current.setTextSize(18);list.addView(current);
   TextView info=new TextView(this);info.setText(history+"\n"+p.getString("status",""));list.addView(info);
-  Button checkNow=button(list,Prefs.tr("Check now","Проверить сейчас"),()->{
+  Button checkNow=button(list,Prefs.tr("Check now","Проверить сейчас"),()->{});
+  AlertDialog dialog=new AlertDialog.Builder(this).setTitle(Prefs.tr("PTM updates","Обновления PTM")).setView(list).setPositiveButton(android.R.string.ok,null).create();
+  checkNow.setOnClickListener(v->{
+   if(!checks.begin())return;
+   checkNow.setEnabled(false);
    info.setText(Prefs.tr("Checking...","Проверка…"));
    new Thread(()->{
     try{Updater.Info next=Updater.check(getApplicationContext(),true);
      runOnUiThread(()->{
-      if(isFinishing()||isDestroyed())return;
+      if(isFinishing()||isDestroyed()||!dialog.isShowing())return;
       if(next==null){info.setText(Prefs.tr("Latest version installed","Установлена последняя версия"));return;}
       info.setText(next.version+"\n"+next.notes);
       new AlertDialog.Builder(this).setTitle(next.version).setMessage(next.notes)
        .setPositiveButton(Prefs.tr("Download and install","Скачать и установить"),(a,b)->downloadUpdate(next)).setNegativeButton(android.R.string.cancel,null).show();
      });
-    }catch(Exception e){runOnUiThread(()->info.setText(Prefs.tr("Update check failed: ","Ошибка проверки обновлений: ")+e.getClass().getSimpleName()));}
+    }catch(Exception e){runOnUiThread(()->{if(dialog.isShowing())info.setText(Prefs.tr("Update check failed: ","Ошибка проверки обновлений: ")+e.getClass().getSimpleName());});}finally{checks.end();runOnUiThread(()->{if(dialog.isShowing())checkNow.setEnabled(true);});}
    },"ptm-check").start();
   });
-  AlertDialog dialog=new AlertDialog.Builder(this).setTitle(Prefs.tr("PTM updates","Обновления PTM")).setView(list).setPositiveButton(android.R.string.ok,null).create();
   checkNow.setFocusable(true);
   dialog.setOnShowListener(v->checkNow.requestFocus());
   dialog.setOnDismissListener(v->updateBusy=false);dialog.show();
@@ -149,21 +175,25 @@ public class MainActivity extends Activity {
     .setPositiveButton(android.R.string.ok,(a,b)->settings(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,Uri.parse("package:"+getPackageName()))))
     .setNegativeButton(android.R.string.cancel,null).show();return;
   }
-  Toast.makeText(this,Prefs.tr("Downloading update...","Загрузка обновления…"),Toast.LENGTH_SHORT).show();
+  if(!downloads.begin())return;
+  final String downloading=Prefs.tr("Downloading update...","Загрузка обновления…");
+  final ProgressDialog progress=new ProgressDialog(this);downloadProgress=progress;
+  progress.setMessage(downloading);progress.setIndeterminate(true);progress.setCancelable(false);progress.show();
   new Thread(()->{
-   try{Updater.download(getApplicationContext(),next);
+   try{
+    Updater.download(getApplicationContext(),next,pct->runOnUiThread(()->{if(progress.isShowing())progress.setMessage(downloading+(pct<0?"":" "+pct+"%"));}));
+    Intent installer=UpdateInstaller.prepare(getApplicationContext(),next);
     runOnUiThread(()->{
+     finishDownload(progress);
      if(isFinishing()||isDestroyed())return;
-     try{
-      Intent i=new Intent(Intent.ACTION_VIEW);
-      i.setDataAndType(Uri.parse("content://"+getPackageName()+".update/apk"),"application/vnd.android.package-archive");
-      i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-      startActivity(i);
-     }catch(RuntimeException e){Toast.makeText(this,Prefs.tr("Installer unavailable","Системный установщик недоступен"),Toast.LENGTH_LONG).show();}
+     try{startActivity(installer);}
+     catch(RuntimeException e){Toast.makeText(this,Prefs.tr("Installer unavailable","Системный установщик недоступен"),Toast.LENGTH_LONG).show();}
     });
-   }catch(Exception e){runOnUiThread(()->Toast.makeText(this,Prefs.tr("Update failed: ","Ошибка обновления: ")+e.getClass().getSimpleName(),Toast.LENGTH_LONG).show());}
+   }catch(Exception e){runOnUiThread(()->{finishDownload(progress);if(!isFinishing()&&!isDestroyed())Toast.makeText(this,Prefs.tr("Update failed: ","Ошибка обновления: ")+e.getClass().getSimpleName(),Toast.LENGTH_LONG).show();});}
   },"ptm-download").start();
  }
+ private void finishDownload(ProgressDialog progress){downloads.end();if(progress.isShowing())progress.dismiss();if(downloadProgress==progress)downloadProgress=null;}
+ @Override protected void onDestroy(){if(downloadProgress!=null&&downloadProgress.isShowing())downloadProgress.dismiss();super.onDestroy();}
  private static final int EXPORT_HISTORY=303;
  private void exportHistory(){
   Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("text/csv").putExtra(Intent.EXTRA_TITLE,"PTM-temperatures.csv");
@@ -193,9 +223,11 @@ public class MainActivity extends Activity {
   values=new TextView(this);values.setTextSize(24);values.setPadding(0,20,0,20);l.addView(values);
   status=new TextView(this);status.setTextSize(14);l.addView(status);
   heatStatus=new TextView(this);heatStatus.setTextSize(18);heatStatus.setVisibility(View.GONE);l.addView(heatStatus);
-  Switch monitoring=new Switch(this);monitoring.setText(R.string.monitoring_switch);monitoring.setTextSize(20);monitoring.setFocusable(true);monitoring.setShowText(false);
+  adbStatus=new TextView(this);adbStatus.setTextSize(14);l.addView(adbStatus);refreshAdb();
+  monitoring=new Switch(this);monitoring.setText(R.string.monitoring_switch);monitoring.setTextSize(20);monitoring.setFocusable(true);monitoring.setShowText(false);
   monitoring.setChecked(Prefs.get(this).getBoolean("enabled",false));l.addView(monitoring);
-  monitoring.setOnCheckedChangeListener((v,checked)->{if(checked)start();else{Prefs.get(this).edit().putBoolean("enabled",false).apply();stopService(new Intent(this,MonitorService.class));}});
+  serviceStatus=new TextView(this);serviceStatus.setTextSize(14);l.addView(serviceStatus);
+  monitoring.setOnCheckedChangeListener((v,checked)->{if(syncingMonitoring)return;if(checked)start();else{Prefs.get(this).edit().putBoolean("enabled",false).apply();stopService(new Intent(this,MonitorService.class));}});
   button(l,Prefs.tr("Appearance / Icon theme","Оформление / Тема иконки"),()->chooseIcon());
   button(l,Prefs.tr("Widget position","Позиция виджета"),()->choosePosition());
   button(l,Prefs.tr("Widget appearance","Оформление виджета"),()->WidgetStyle.show(this));
@@ -206,6 +238,7 @@ public class MainActivity extends Activity {
   button(l,Prefs.tr("PTM updates","Обновления PTM"),()->updates());
   button(l,Prefs.tr("Language","Язык"),()->chooseLanguage());
   button(l,Prefs.tr("Privacy","Конфиденциальность"),()->privacy(false));
+  deliveryStatus=new TextView(this);deliveryStatus.setTextSize(14);l.addView(deliveryStatus);
   button(l,Prefs.tr("Allow overlay","Разрешить показ поверх приложений"),()->settings(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,Uri.parse("package:"+getPackageName()))));
   button(l,Prefs.tr("Allow usage access (desktop detection)","Разрешить доступ к статистике (рабочий стол)"),()->settings(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)));
   CheckBox root=new CheckBox(this);root.setText(Prefs.tr("Allow root for fixed read-only sensor paths","Разрешить root для чтения известных датчиков"));root.setChecked(Prefs.get(this).getBoolean("root",false));root.setOnCheckedChangeListener((v,checked)->Prefs.get(this).edit().putBoolean("root",checked).apply());root.setEnabled(DeviceProfile.current() instanceof JmgoX3);l.addView(root);
@@ -217,6 +250,6 @@ public class MainActivity extends Activity {
   else if(getIntent().getBooleanExtra("show_updates",false))ui.post(()->updates());
   new Thread(()->{try{Updater.check(getApplicationContext(),false);}catch(Exception ignored){}},"ptm-auto-check").start();
  }
- @Override protected void onResume(){super.onResume();ui.post(tick);}
+ @Override protected void onResume(){super.onResume();refreshAdb();syncMonitoring();if(Prefs.get(this).getBoolean("enabled",false)&&!MonitorService.running)try{start();}catch(RuntimeException e){Diagnostics.record(this,"boot",e);}ui.removeCallbacks(tick);ui.post(tick);}
  @Override protected void onPause(){ui.removeCallbacks(tick);super.onPause();}
 }

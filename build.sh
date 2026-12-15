@@ -8,7 +8,7 @@ test -f "$JAR"; test -x "$TOOLS/aapt2"
 rm -rf build/classes build/tests build/dex build/generated
 mkdir -p build/classes build/tests build/dex .local
 chmod 700 .local
-javac --release 8 -d build/tests src/pro/cybernetic/projectortemperaturemonitor/{ProjectorProfile,JmgoX3,GenericThermal,SensorSnapshot,ThermalDumpParser,Hwmon,SensorSources,FaultFingerprint,RetryBackoff,SensorAvailability,ChineseStrings,PanelText,LocaleStrings,UpdateIndicator,HeatAlarm,HistorySchedule,ExtendedStrings,LanguageCatalog,HistoryRetention,HistoryRange,HistoryPlot,MonitoringCadence,WidgetPosition}.java test/pro/cybernetic/projectortemperaturemonitor/{ParserTest,RetryBackoffTest,SnapshotFreshnessTest,HwmonTopologyTest,SensorAvailabilityTest,ChineseStringsTest,LocaleStringsTest,UpdateIndicatorTest,HeatAlarmTest,HistoryScheduleTest,ExtendedStringsTest,HistoryRetentionTest,HistoryPlotTest,MonitoringCadenceTest,WidgetPositionTest}.java
+javac --release 8 -d build/tests src/pro/cybernetic/projectortemperaturemonitor/{ProjectorProfile,JmgoX3,GenericThermal,SensorSnapshot,ThermalDumpParser,Hwmon,SensorSources,FaultFingerprint,RetryBackoff,SensorAvailability,ChineseStrings,PanelText,LocaleStrings,UpdateIndicator,HeatAlarm,HistorySchedule,ExtendedStrings,LanguageCatalog,HistoryRetention,HistoryRange,HistoryPlot,MonitoringCadence,WidgetPosition,UpdateWorkflow}.java test/pro/cybernetic/projectortemperaturemonitor/{ParserTest,RetryBackoffTest,SnapshotFreshnessTest,HwmonTopologyTest,SensorAvailabilityTest,ChineseStringsTest,LocaleStringsTest,UpdateIndicatorTest,HeatAlarmTest,HistoryScheduleTest,ExtendedStringsTest,HistoryRetentionTest,HistoryPlotTest,MonitoringCadenceTest,WidgetPositionTest,UpdateWorkflowTest,ThermalTopologyTest}.java
 java -cp build/tests pro.cybernetic.projectortemperaturemonitor.ParserTest
 java -cp build/tests pro.cybernetic.projectortemperaturemonitor.RetryBackoffTest
 java -cp build/tests pro.cybernetic.projectortemperaturemonitor.SnapshotFreshnessTest
@@ -24,10 +24,12 @@ java -cp build/tests pro.cybernetic.projectortemperaturemonitor.HistoryRetention
 java -cp build/tests pro.cybernetic.projectortemperaturemonitor.HistoryPlotTest
 java -cp build/tests pro.cybernetic.projectortemperaturemonitor.MonitoringCadenceTest
 java -cp build/tests pro.cybernetic.projectortemperaturemonitor.WidgetPositionTest
+java -cp build/tests pro.cybernetic.projectortemperaturemonitor.UpdateWorkflowTest
+java -cp build/tests pro.cybernetic.projectortemperaturemonitor.ThermalTopologyTest
 python3 test/test_history_retention.py
 "$TOOLS/aapt2" compile --dir res -o build/resources.zip
 MANIFEST=AndroidManifest.xml
-APK=PTM-0.3.12-alpha.apk
+APK=PTM-0.4.0-alpha.apk
 "$TOOLS/aapt2" link -I "$JAR" --java build/generated --manifest "$MANIFEST" -o build/unsigned.apk build/resources.zip
 javac --release 8 -cp "$JAR" -d build/classes $(find src build/generated -name '*.java')
 jar cf build/classes.jar -C build/classes .

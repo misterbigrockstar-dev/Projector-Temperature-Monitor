@@ -16,4 +16,6 @@
  <string name="heat_set">保存</string>
  <string name="monitoring_switch">监测</string>
  <string name="position_cancel">取消</string>
+    <string name="monitoring_active">监测已运行</string>
+    <string name="diagnostic_delivery">诊断发送</string>
 </resources>
