@@ -19,8 +19,9 @@ final class HistoryStore extends SQLiteOpenHelper {
  @Override public void onCreate(SQLiteDatabase db){db.execSQL("CREATE TABLE samples (time INTEGER PRIMARY KEY, data TEXT NOT NULL)");}
  @Override public void onUpgrade(SQLiteDatabase db,int old,int now){throw new IllegalStateException("Unknown history schema");}
  synchronized void record(SensorSnapshot snapshot){
-  if(snapshot.temperatures.isEmpty())return;
-  long now=System.currentTimeMillis();
+  long elapsed=android.os.SystemClock.elapsedRealtime();
+  if(!snapshot.freshForHistory(elapsed))return;
+  long now=System.currentTimeMillis()-snapshot.ageMs(elapsed);
   JSONObject data=new JSONObject(snapshot.temperatures);
   SQLiteDatabase db=getWritableDatabase();db.beginTransaction();
   try{

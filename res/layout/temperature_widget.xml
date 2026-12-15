@@ -1,12 +1,12 @@
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_root" android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/ptm_panel_background" android:paddingLeft="10dp" android:paddingRight="10dp" android:paddingTop="7dp" android:paddingBottom="7dp">
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_root" android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/ptm_panel_background" android:paddingStart="10dp" android:paddingEnd="10dp" android:paddingTop="7dp" android:paddingBottom="7dp">
 <TextView android:id="@+id/widget_reading" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#F1F5F9" android:textSize="13sp" android:textStyle="bold" android:includeFontPadding="false"/>
 <LinearLayout android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="6dp" android:layout_marginBottom="5dp" android:background="#3B4656"/>
 <LinearLayout android:id="@+id/fan1_row" android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
-<ImageView android:layout_width="15dp" android:layout_height="15dp" android:src="@drawable/ptm_fan" android:layout_marginRight="5dp"/>
+<ImageView android:layout_width="15dp" android:layout_height="15dp" android:src="@drawable/ptm_fan" android:layout_marginEnd="5dp"/>
 <TextView android:id="@+id/widget_fan1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#E2E8F0" android:textSize="13sp" android:includeFontPadding="false"/>
 </LinearLayout>
 <LinearLayout android:id="@+id/fan2_row" android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="4dp">
-<ImageView android:layout_width="15dp" android:layout_height="15dp" android:src="@drawable/ptm_fan" android:layout_marginRight="5dp"/>
+<ImageView android:layout_width="15dp" android:layout_height="15dp" android:src="@drawable/ptm_fan" android:layout_marginEnd="5dp"/>
 <TextView android:id="@+id/widget_fan2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#E2E8F0" android:textSize="13sp" android:includeFontPadding="false"/>
 </LinearLayout>
 <TextView android:id="@+id/widget_extra" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#E2E8F0" android:textSize="13sp" android:layout_marginTop="4dp" android:visibility="gone"/>

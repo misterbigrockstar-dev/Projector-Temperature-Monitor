@@ -18,7 +18,7 @@ final class Updater {
   Info(JSONObject j)throws Exception{
    if(j.getInt("schema")!=1)throw new IOException("Unknown schema");
    code=j.getInt("versionCode");version=j.getString("version");sha=j.getString("sha256");
-   notes=j.optString(Prefs.ru()?"notes_ru":"notes_en",j.optString("notes_en",""));
+   notes=j.optString("notes_"+Prefs.languageCode(),j.optString("notes_en",""));
    if(code<=0||!version.matches("[0-9]+\\.[0-9]+\\.[0-9]+(?:-[A-Za-z0-9.-]+)?")||version.length()>40||!sha.matches("[a-f0-9]{64}")||notes.length()>4000)throw new IOException("Invalid metadata");
   }
  }

@@ -11,7 +11,7 @@ public final class TemperatureWidget extends AppWidgetProvider {
  private static void update(Context c,AppWidgetManager manager,int[] ids,String reading){
   if(ids.length==0)return;
   RemoteViews v=new RemoteViews(c.getPackageName(),R.layout.temperature_widget);
-  String[] rows=PanelText.lines(reading,Prefs.ru());
+  String[] rows=PanelText.lines(reading,Prefs.languageCode());
   boolean active=Prefs.get(c).getBoolean("enabled",false)&&reading.equals(MonitorService.snapshot.text);
   if(active)rows[0]=WidgetStyle.header(c,MonitorService.snapshot,rows[0]);
   v.setTextViewText(R.id.widget_reading,rows[0]);
@@ -29,7 +29,7 @@ public final class TemperatureWidget extends AppWidgetProvider {
   manager.updateAppWidget(ids,v);
  }
  @Override public void onUpdate(Context c,AppWidgetManager manager,int[] ids){
-  update(c,manager,ids,Prefs.get(c).getBoolean("enabled",false)?MonitorService.reading:Prefs.tr("Monitoring stopped. Open PTM.","Monitoring stopped. Open PTM."));
+  update(c,manager,ids,Prefs.get(c).getBoolean("enabled",false)?MonitorService.reading:Prefs.tr("Monitoring stopped. Open PTM.","\u041c\u043e\u043d\u0438\u0442\u043e\u0440\u0438\u043d\u0433 \u043e\u0441\u0442\u0430\u043d\u043e\u0432\u043b\u0435\u043d. \u041e\u0442\u043a\u0440\u043e\u0439\u0442\u0435 PTM."));
   if(Prefs.get(c).getBoolean("enabled",false)){
    Intent i=new Intent(c,MonitorService.class);
    try{if(Build.VERSION.SDK_INT>=26)c.startForegroundService(i);else c.startService(i);}catch(RuntimeException ignored){}

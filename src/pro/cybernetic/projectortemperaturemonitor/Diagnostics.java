@@ -15,7 +15,7 @@ final class Diagnostics {
    p.edit().putInt(key,n==Integer.MAX_VALUE?n:n+1).putString("type_"+event,detail).commit();
   }catch(RuntimeException ignored){}
  }
- static boolean isFault(String event){return !event.equals("service_start")&&!event.equals("missing_sensor");}
+ static boolean isFault(String event){return FaultFingerprint.isFault(event);}
  static synchronized String report(Context c){
   JSONObject o=new JSONObject();
   try{

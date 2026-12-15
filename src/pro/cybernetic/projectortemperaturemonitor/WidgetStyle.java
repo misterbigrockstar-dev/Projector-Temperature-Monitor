@@ -17,26 +17,32 @@ final class WidgetStyle {
   java.util.Set<String> chosen=Prefs.get(c).getStringSet("sensors",null);
   java.util.List<String> out=new java.util.ArrayList<>();
   for(java.util.Map.Entry<String,Double> e:snapshot.temperatures.entrySet()){
-   if(chosen==null||chosen.contains(e.getKey()))out.add(e.getKey()+" "+JmgoX3.fmt(e.getValue()," °C"));
+   if(chosen==null||chosen.contains(e.getKey()))out.add(PanelText.display(e.getKey()+" "+JmgoX3.fmt(e.getValue()," °C"),Prefs.languageCode()));
   }
   return out;
  }
  static String header(Context c,SensorSnapshot snapshot,String fallback){
-  if(!Prefs.get(c).contains("sensors"))return fallback;
-  java.util.List<String> v=values(c,snapshot);if(v.isEmpty())return Prefs.tr("Selected sensors unavailable","Выбранные датчики недоступны");
-  return android.text.TextUtils.join("  ",v.subList(0,Math.min(3,v.size())));
+  String header=fallback;
+  if(Prefs.get(c).contains("sensors")){
+   java.util.List<String> v=values(c,snapshot);
+   if(v.isEmpty())return Prefs.tr("Selected sensors unavailable","\u0412\u044b\u0431\u0440\u0430\u043d\u043d\u044b\u0435 \u0434\u0430\u0442\u0447\u0438\u043a\u0438 \u043d\u0435\u0434\u043e\u0441\u0442\u0443\u043f\u043d\u044b");
+   header=android.text.TextUtils.join("  ",v.subList(0,Math.min(3,v.size())));
+  }
+  long age=snapshot.ageMs(android.os.SystemClock.elapsedRealtime());
+  if(!snapshot.temperatures.isEmpty()&&age>20000)return header+Prefs.tr(" [old]"," [\u0443\u0441\u0442\u0430\u0440.]");
+  return snapshot.cached?header+Prefs.tr(" [cache]"," [\u043a\u044d\u0448]"):header;
  }
  static String extra(Context c,SensorSnapshot snapshot){
   if(!Prefs.get(c).getBoolean("extended",false))return "";
   java.util.List<String> v=values(c,snapshot);
   StringBuilder b=new StringBuilder();
   for(int i=3;i<Math.min(6,v.size());i++)b.append(v.get(i)).append('\n');
-  if(v.size()>6)b.append("+").append(v.size()-6).append(" sensors\n");
+  if(v.size()>6)b.append("+").append(v.size()-6).append(Prefs.tr(" sensors\n"," датч.\n"));
   android.app.ActivityManager.MemoryInfo m=new android.app.ActivityManager.MemoryInfo();
   ((android.app.ActivityManager)c.getSystemService(Context.ACTIVITY_SERVICE)).getMemoryInfo(m);
   if(m.totalMem>0)b.append(Prefs.tr("RAM ","ОЗУ ")).append(Math.round(100.0*(m.totalMem-m.availMem)/m.totalMem)).append("%  ");
   long mins=android.os.SystemClock.elapsedRealtime()/60000;
-  b.append(Prefs.tr("Uptime ","Время работы ")).append(mins/60).append("h ").append(mins%60).append("m");
+  b.append(Prefs.tr("Uptime ","Время работы ")).append(mins/60).append(Prefs.tr("h "," ч ")).append(mins%60).append(Prefs.tr("m"," мин"));
   return b.toString();
  }
  static void select(Activity a){
@@ -59,8 +65,8 @@ final class WidgetStyle {
   LinearLayout l=new LinearLayout(a);l.setOrientation(1);l.setPadding(20,8,20,8);
   SharedPreferences p=Prefs.get(a);
   final View preview=a.getLayoutInflater().inflate(R.layout.temperature_widget,l,false);
-  ((TextView)preview.findViewById(R.id.widget_reading)).setText("CPU 53.0 °C  T1 40.9 °C");
-  ((TextView)preview.findViewById(R.id.widget_fan1)).setText("FAN 1  100 · PWM 39.2%");
+  ((TextView)preview.findViewById(R.id.widget_reading)).setText(PanelText.display("CPU 53.0 °C  T1 40.9 °C",Prefs.languageCode()));
+  ((TextView)preview.findViewById(R.id.widget_fan1)).setText(PanelText.display("FAN 1  100 · PWM 39.2%",Prefs.languageCode()));
   preview.findViewById(R.id.fan2_row).setVisibility(View.GONE);preview.findViewById(R.id.fan1_row).setVisibility(fans(a)?View.VISIBLE:View.GONE);
   preview.findViewById(R.id.widget_extra).setVisibility(View.GONE);
   l.addView(preview);apply(a,preview);

@@ -1,0 +1,37 @@
+# Version history / История версий
+
+Public update feed: **0.3.5-alpha**. Public signed test APK: **0.3.6-alpha**. Source candidate: **0.3.9-alpha (code 23)**.
+
+## 0.3.9-alpha — 15 декабря 2026 года (тестовый исходный код)
+
+- Добавлены 简体中文, Español, العربية (RTL), Português (европейский вариант). Русский и английский сохранены; поддерживается системный язык.
+- Адаптивный поиск датчиков, контроль актуальности измерений, кэширование топологии hwmon и отдельные статусы CPU/T1/T2 для JMGO.
+- Экспериментальная защита манифеста RSA-3072 + ML-DSA-87 в experimental/pqc; в штатный обновлятор не включена.
+- 727/727 проверок приложения, включая 590 проверок многоязычности. В предыдущем интеграционном прогоне — 101 проверка криптографического прототипа и 11 серверных тестов.
+- APK собран без подписи. Новый APK не опубликован. Отображение новых языков, RTL и навигация пультом ещё не проверены на устройстве. Автообновление остаётся 0.3.5-alpha.
+
+## 0.3.8-alpha (локальный тестовый кандидат)
+
+Расширен список hwmon-контроллеров, исправлена обработка нулевых и отрицательных температур, добавлена проверка enable/fault. На Screeneo S6 с Android 6.0 проверено обновление с 0.2.2-alpha без очистки данных, три температуры, два вентилятора, история и плавающая панель. RPM не подтверждены. Отдельный публичный APK не выпускался.
+
+## 0.3.7-alpha (локальный тестовый кандидат)
+
+Отображение источника температур и количества доступных датчиков, улучшенная фильтрация диагностических ошибок.
+
+### English: 0.3.7–0.3.9-alpha
+0.3.7: sensor provenance and fault fingerprint validation. 0.3.8: expanded hwmon driver support, correct zero/negative temperatures and enable/fault filtering; signed local build tested on Android 6. 0.3.9: adaptive retries, measurement freshness, cached hwmon topology, per-channel JMGO statuses, Simplified Chinese, Spanish, Modern Standard Arabic with RTL support and European Portuguese. 727 application assertions passed; unsigned build only. Experimental dual-signature update metadata is not enabled. Public auto-update remains 0.3.5-alpha.
+
+## 0.3.6-alpha
+Hwmon, ordered fallbacks, fault-only diagnostics, public manual-test APK.
+
+## 0.3.5-alpha
+Installed version display; public update feed.
+
+## 0.3.4-alpha
+Unified APK, RU/EN, voluntary consent, optional HAL, Google TV Android 14 test.
+
+## 0.3.0-alpha
+History, charts, CSV and configurable overlay.
+
+## 0.2.2-alpha
+PNG icons, TV banner, panel positions, optional diagnostics, APK update verification.

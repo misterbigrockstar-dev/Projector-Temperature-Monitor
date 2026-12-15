@@ -8,11 +8,17 @@ test -f "$JAR"; test -x "$TOOLS/aapt2"
 rm -rf build/classes build/tests build/dex build/generated
 mkdir -p build/classes build/tests build/dex .local
 chmod 700 .local
-javac --release 8 -d build/tests src/pro/cybernetic/projectortemperaturemonitor/{ProjectorProfile,JmgoX3,GenericThermal,SensorSnapshot,ThermalDumpParser,Hwmon}.java test/pro/cybernetic/projectortemperaturemonitor/ParserTest.java
+javac --release 8 -d build/tests src/pro/cybernetic/projectortemperaturemonitor/{ProjectorProfile,JmgoX3,GenericThermal,SensorSnapshot,ThermalDumpParser,Hwmon,SensorSources,FaultFingerprint,RetryBackoff,SensorAvailability,ChineseStrings,PanelText,LocaleStrings}.java test/pro/cybernetic/projectortemperaturemonitor/{ParserTest,RetryBackoffTest,SnapshotFreshnessTest,HwmonTopologyTest,SensorAvailabilityTest,ChineseStringsTest,LocaleStringsTest}.java
 java -cp build/tests pro.cybernetic.projectortemperaturemonitor.ParserTest
+java -cp build/tests pro.cybernetic.projectortemperaturemonitor.RetryBackoffTest
+java -cp build/tests pro.cybernetic.projectortemperaturemonitor.SnapshotFreshnessTest
+java -cp build/tests pro.cybernetic.projectortemperaturemonitor.HwmonTopologyTest
+java -cp build/tests pro.cybernetic.projectortemperaturemonitor.SensorAvailabilityTest
+java -cp build/tests pro.cybernetic.projectortemperaturemonitor.ChineseStringsTest
+java -cp build/tests pro.cybernetic.projectortemperaturemonitor.LocaleStringsTest
 "$TOOLS/aapt2" compile --dir res -o build/resources.zip
 MANIFEST=AndroidManifest.xml
-APK=PTM-0.3.6-alpha.apk
+APK=PTM-0.3.9-alpha.apk
 "$TOOLS/aapt2" link -I "$JAR" --java build/generated --manifest "$MANIFEST" -o build/unsigned.apk build/resources.zip
 javac --release 8 -cp "$JAR" -d build/classes $(find src build/generated -name '*.java')
 jar cf build/classes.jar -C build/classes .

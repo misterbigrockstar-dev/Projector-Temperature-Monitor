@@ -12,7 +12,7 @@ final class ThermalDump {
  SensorSnapshot sample(Context c){
   if(c.checkSelfPermission(PERMISSION)!=PackageManager.PERMISSION_GRANTED){last=null;retryAt=0;return null;}
   long now=SystemClock.elapsedRealtime();
-  if(now<retryAt)return last;
+  if(now<retryAt)return last==null?null:last.asCached();
   last=null;retryAt=now+60000;
   Process p=null;FutureTask<String> read=null;
   try{
@@ -38,7 +38,7 @@ final class ThermalDump {
     if(count==3)break;if(count++>0)text.append("  ");
     text.append(e.getKey()).append(" ").append(JmgoX3.fmt(e.getValue()," °C"));
    }
-   android.util.Log.i("PTM-HAL","Read valid HAL sensors="+values.size());last=new SensorSnapshot(text.toString(),values);retryAt=SystemClock.elapsedRealtime()+15000;
+   android.util.Log.i("PTM-HAL","Read valid HAL sensors="+values.size());long measuredAt=SystemClock.elapsedRealtime();last=new SensorSnapshot(text.toString(),values,SensorSnapshot.Source.HAL).measuredAt(measuredAt);retryAt=measuredAt+15000;
    return last;
   }catch(InterruptedException e){Thread.currentThread().interrupt();return null;}
   catch(Exception e){android.util.Log.i("PTM-HAL","Read failed: "+e.getClass().getSimpleName());return null;}

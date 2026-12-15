@@ -4,7 +4,7 @@ import android.content.pm.PackageManager;
 final class IconTheme {
  static final int[] ICONS={R.drawable.ptm_icon_white,R.drawable.ptm_icon_blue,R.drawable.ptm_icon_room,R.drawable.ptm_icon_dark};
  static final String[] ALIASES={"IconWhite","IconBlue","IconRoom","IconDark"};
- static String[] names(){return Prefs.ru()?new String[]{"\u0411\u0435\u043b\u044b\u0439 \u044d\u043a\u0440\u0430\u043d","\u0413\u043e\u043b\u0443\u0431\u0430\u044f \u043f\u0440\u043e\u0435\u043a\u0446\u0438\u044f","\u0422\u0451\u043c\u043d\u0430\u044f \u043a\u043e\u043c\u043d\u0430\u0442\u0430","\u0422\u0451\u043c\u043d\u044b\u0439 \u044d\u043a\u0440\u0430\u043d"}:new String[]{"White screen","Blue projection","Dark room","Dark screen"};}
+ static String[] names(){return Prefs.ru()?new String[]{"\u0411\u0435\u043b\u044b\u0439 \u044d\u043a\u0440\u0430\u043d","\u0413\u043e\u043b\u0443\u0431\u0430\u044f \u043f\u0440\u043e\u0435\u043a\u0446\u0438\u044f","\u0422\u0451\u043c\u043d\u0430\u044f \u043a\u043e\u043c\u043d\u0430\u0442\u0430","\u0422\u0451\u043c\u043d\u044b\u0439 \u044d\u043a\u0440\u0430\u043d"}:Prefs.translateArray(new String[]{"White screen","Blue projection","Dark room","Dark screen"});}
  static int current(Context c){
   PackageManager pm=c.getPackageManager();
   for(int j=0;j<ALIASES.length;j++)if(pm.getComponentEnabledSetting(component(c,j))==PackageManager.COMPONENT_ENABLED_STATE_ENABLED)return j;

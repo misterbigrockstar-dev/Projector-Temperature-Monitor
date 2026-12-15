@@ -24,14 +24,14 @@ final class DiagnosticUpload {
   try{
    String report=Diagnostics.report(c);
    org.json.JSONObject errors=new org.json.JSONObject(report).getJSONObject("errors");
-   StringBuilder fingerprint=new StringBuilder();boolean hasFault=false;
-   java.util.TreeSet<String> keys=new java.util.TreeSet<>();
-   java.util.Iterator<String> it=errors.keys();while(it.hasNext())keys.add(it.next());
-   for(String k:keys){if(!Diagnostics.isFault(k))continue;org.json.JSONObject e=errors.getJSONObject(k);int count=e.getInt("count");if(count>0){hasFault=true;fingerprint.append(k).append(":").append(count).append(":").append(e.getString("type")).append(";");}}
-   if(!hasFault)return;
+   FaultFingerprint fingerprint=new FaultFingerprint();
+   java.util.Iterator<String> it=errors.keys();
+   while(it.hasNext()){String k=it.next();org.json.JSONObject e=errors.getJSONObject(k);fingerprint.add(k,e.getInt("count"),e.getString("type"));}
+   String faultKey=fingerprint.canonical();
+   if(faultKey.isEmpty())return;
    byte[] body=report.getBytes("UTF-8");
    if(body.length>8192||body.length<=2)return;
-   byte[] digest=MessageDigest.getInstance("SHA-256").digest(fingerprint.toString().getBytes("UTF-8"));
+   byte[] digest=MessageDigest.getInstance("SHA-256").digest(faultKey.getBytes("UTF-8"));
    StringBuilder h=new StringBuilder();for(byte b:digest)h.append(String.format(java.util.Locale.US,"%02x",b&255));
    String hash=h.toString();
    if(hash.equals(p.getString("last_fault_hash_v2","")))return;

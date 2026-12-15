@@ -18,6 +18,18 @@ final class PanelText {
  s=s.replace("PWM ","ШИМ ");
  return s.replaceAll("(?<=\\d)\\.(?=\\d)",",");
  }
+ static String display(String s,String language){
+  if("ru".equals(language))return display(s,true);
+  if("en".equals(language))return s;
+  String[] keys={"Waiting for measurements","Measurements unavailable","Thermal sensors --","Monitoring stopped. Open PTM.","Monitoring stopped","Panel hidden"," (usage access required)","Panel visible","Panel error","Stopped","Generic Linux thermal","FAN ","CPU ","Board ","PWM "};
+  for(String key:keys)s=s.replace(key,LocaleStrings.translate(language,key));
+  return s;
+ }
+ static String[] lines(String reading,String language){
+  String[] rows=lines(reading,false);
+  for(int j=0;j<rows.length;j++)rows[j]=display(rows[j],language);
+  return rows;
+ }
  static String[] lines(String reading,boolean russian){
   String[] rows=reading.split("\\n",-1);
   String[] out={rows[0],rows.length>1?rows[1]:"",rows.length>2?rows[2]:""};
