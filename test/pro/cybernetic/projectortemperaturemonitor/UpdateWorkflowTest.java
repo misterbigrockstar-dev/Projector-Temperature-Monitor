@@ -8,6 +8,15 @@ public class UpdateWorkflowTest{
   ok(UpdateWorkflow.legacy(23,p,true,false,true));ok(!UpdateWorkflow.legacy(24,p,true,false,true));ok(!UpdateWorkflow.legacy(23,p,false,false,true));ok(!UpdateWorkflow.legacy(23,p,true,true,true));ok(!UpdateWorkflow.legacy(23,p,true,false,false));ok(!UpdateWorkflow.legacy(23,"other",true,false,true));
   ok(UpdateWorkflow.percent(0,100)==0);ok(UpdateWorkflow.percent(50,100)==50);ok(UpdateWorkflow.percent(101,100)==100);ok(UpdateWorkflow.percent(1,0)==-1);ok(UpdateWorkflow.percent(-1,100)==-1);
   ok(UpdateWorkflow.adbState(0)==0);ok(UpdateWorkflow.adbState(1)==1);ok(UpdateWorkflow.adbState(-1)==-1);ok(UpdateWorkflow.adbState(2)==-1);
+  long now=1800000000000L;
+  ok(!UpdateWorkflow.autoDue(false,false,0,0,now));
+  ok(UpdateWorkflow.autoDue(true,false,0,0,now));
+  ok(!UpdateWorkflow.autoDue(true,false,0,now-899999,now));
+  ok(UpdateWorkflow.autoDue(true,false,0,now-900000,now));
+  ok(!UpdateWorkflow.autoDue(true,true,now-86399999,0,now));
+  ok(UpdateWorkflow.autoDue(true,true,now-86400000,0,now));
+  ok(UpdateWorkflow.autoDue(true,true,now+1,now+1,now));
+  ok(UpdateWorkflow.autoDue(true,true,0,0,now));
   System.out.println("Update workflow: "+n+" assertions passed");
  }
 }

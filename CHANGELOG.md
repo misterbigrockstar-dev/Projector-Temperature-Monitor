@@ -1,5 +1,10 @@
 # Version history / История версий
 
+## 0.4.1-alpha — signed public alpha (28)
+
+- Reset stale update status after installation, preserve one-minute history spacing across service restarts, throttle automatic retry requests and bound metadata transfer time.
+- Source: 4dd0038290cbb4e382af3da1bbfd46cf3515500c. Automated checks passed; end-to-end upgrade from 0.4.0-alpha pending.
+
 ## 0.4.0-alpha — signed public alpha (27)
 
 - Android 6 JMGO legacy installer compatibility; standard installer retained elsewhere. Verified APK hash, package, version and certificate.
@@ -20,7 +25,7 @@
 - Build source: 520514c5545a09037b8d9434bde1a59b0ae7cc0b.
 
 
-Public update feed: **0.4.0-alpha**. Public signed test APK: **0.4.0-alpha**. Source: **0.4.0-alpha (code 27)**.
+Public update feed: **0.4.1-alpha**. Public signed test APK: **0.4.1-alpha**. Source: **0.4.1-alpha (code 28)**.
 
 ## 0.3.9-alpha — 15 декабря 2026 года (тестовый исходный код)
 

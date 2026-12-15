@@ -16,6 +16,7 @@ public final class HistoryRetentionTest {
   if(args.length>0){
    System.out.println(HistoryRetention.DELETE_OLD);
    System.out.println(HistoryRetention.DELETE_EXCESS);
+   System.out.println(HistoryRetention.RECENT_SAMPLE);
    return;
   }
   System.out.println(n+" retention policy assertions passed");

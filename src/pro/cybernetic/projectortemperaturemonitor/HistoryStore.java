@@ -26,6 +26,10 @@ final class HistoryStore extends SQLiteOpenHelper {
   JSONObject data=new JSONObject(snapshot.temperatures);
   SQLiteDatabase db=getWritableDatabase();db.beginTransaction();
   try{
+   // The database survives service restarts; preserve the one-minute spacing.
+   try(Cursor existing=db.rawQuery(HistoryRetention.RECENT_SAMPLE,new String[]{Long.toString(now-60000L),Long.toString(now)})){
+    if(existing.moveToFirst()){db.setTransactionSuccessful();return false;}
+   }
    ContentValues v=new ContentValues();v.put("time",now);v.put("data",data.toString());
    if(db.insertWithOnConflict("samples",null,v,SQLiteDatabase.CONFLICT_REPLACE)==-1)throw new SQLiteException("History insert failed");
    pruneRows(db,System.currentTimeMillis());
