@@ -27,7 +27,7 @@ java -cp build/tests pro.cybernetic.projectortemperaturemonitor.WidgetPositionTe
 python3 test/test_history_retention.py
 "$TOOLS/aapt2" compile --dir res -o build/resources.zip
 MANIFEST=AndroidManifest.xml
-APK=PTM-0.3.11-alpha.apk
+APK=PTM-0.3.12-alpha.apk
 "$TOOLS/aapt2" link -I "$JAR" --java build/generated --manifest "$MANIFEST" -o build/unsigned.apk build/resources.zip
 javac --release 8 -cp "$JAR" -d build/classes $(find src build/generated -name '*.java')
 jar cf build/classes.jar -C build/classes .
